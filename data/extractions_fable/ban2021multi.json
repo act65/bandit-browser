@@ -1,0 +1,279 @@
+{
+ "schema_version": "0.5",
+ "ontology_version": "bandits-0.5",
+ "paper": {
+  "title": "Multi-facet Contextual Bandits: A Neural Network Perspective",
+  "arxiv_id": "2106.03039",
+  "arxiv_version": null,
+  "year": 2021,
+  "authors": [
+   "Yikun Ban",
+   "Jingrui He",
+   "Curtiss B. Cook"
+  ]
+ },
+ "settings": [
+  {
+   "id": "s1",
+   "name_in_paper": "Multi-facet contextual bandits (all sub-rewards available)",
+   "objective": "cumulative_regret",
+   "feedback": "semi_bandit",
+   "environment": "stochastic_iid",
+   "action_space": "combinatorial",
+   "function_class": [],
+   "domain": "not_applicable",
+   "context": "adversarial_contexts",
+   "noise": "gaussian_known_variance",
+   "learner_knows": [
+    "T",
+    "S"
+   ],
+   "instance_assumptions": [],
+   "extras": [
+    "time_varying_action_sets"
+   ],
+   "action_set": {
+    "shape": "finite",
+    "time_varying": "adaptive_sequence",
+    "access": "explicit",
+    "norm_bound": "unit_l2",
+    "parameter_set": "unspecified",
+    "loss_set": "unspecified",
+    "parameter_structure": "unspecified",
+    "parameter_sharing": "unspecified"
+   },
+   "corruption": {
+    "adversary": "not_applicable",
+    "budget_measure": "not_applicable",
+    "structure": "not_applicable",
+    "regret_reference": "not_applicable",
+    "model": "not_applicable",
+    "target": "not_applicable"
+   },
+   "feedback_graph": {
+    "observability": "not_applicable",
+    "time_varying": "not_applicable",
+    "knowledge": "not_applicable",
+    "self_loops": "not_applicable",
+    "directedness": "not_applicable",
+    "generation": "not_applicable",
+    "side_observation_quality": "not_applicable"
+   },
+   "noise_detail": {
+    "variance": "unspecified",
+    "moment": "not_applicable"
+   },
+   "combinatorial": {
+    "family": "matroid",
+    "reward": "unspecified",
+    "loss_scale": "unspecified",
+    "outcome_dependence": "unspecified",
+    "item_features": "unspecified"
+   },
+   "reward_model": {
+    "kind": "neural_ntk",
+    "selection": "single_class"
+   },
+   "constraints": {
+    "kind": "not_applicable",
+    "violation": "not_applicable",
+    "known_baseline": "not_applicable",
+    "signal": "not_applicable"
+   },
+   "preference": {
+    "model": "not_applicable",
+    "winner": "not_applicable",
+    "comparison": "not_applicable",
+    "regret_type": "not_applicable"
+   },
+   "partial_monitoring": {
+    "observability": "not_applicable",
+    "structure": "not_applicable"
+   },
+   "delay": {
+    "generation": "not_applicable",
+    "knowledge": "not_applicable",
+    "observability": "not_applicable",
+    "coupling": "not_applicable"
+   },
+   "target_functional": {
+    "kind": "not_applicable"
+   },
+   "privacy": {
+    "model": "not_applicable",
+    "protected": "not_applicable",
+    "type": "not_applicable"
+   },
+   "batched": {
+    "grid": "not_applicable"
+   },
+   "query_cost": {
+    "kind": "not_applicable",
+    "budget_type": "not_applicable"
+   },
+   "market": {
+    "mechanism": "not_applicable",
+    "value_timing": "not_applicable"
+   },
+   "kernel": {
+    "family": "not_applicable"
+   },
+   "parameters": {},
+   "in_scope": true,
+   "out_of_scope_reason": null,
+   "unmapped": [
+    "K bandits (facets), each presenting its own set of n_k context vectors every round; the learner plays exactly one arm from each bandit (the paper's K is recorded as the canonical m).",
+    "Final reward R_t = H(h_1(x^1),...,h_K(x^K)) + Gaussian noise, with unknown, possibly nonlinear sub-reward functions h_k and an unknown C_bar-Lipschitz aggregation function H; both the final reward and all K sub-rewards are observed.",
+    "Sub-rewards are defined as r^k_t = h_k(x^k_t), with no noise term in the definition; the variance of the Gaussian noise on the final reward is not stated.",
+    "The learner knows the Lipschitz constant C_bar of H (used in the UCB).",
+    "Each arm in each bandit has its own nonlinear feature vector; rewards are modelled via the neural tangent kernel of fully connected networks."
+   ],
+   "definition_quote": "Suppose there are $T$ rounds altogether. In each round $t \\in [T]$ ($[T] = \\{1, \\dots, T\\}$), the learner is faced with $K$ bandits, and each bandit $k \\in [K]$ has a set of arms $\\arms =  \\{\\mathbf{x}^k_{t,1}, \\dots, \\mathbf{x}^{k}_{t, n_k} \\}$, where $ |\\arms| = n_k$ is the number of arms in this bandit.\nIn the bandit $k$, for each arm $\\arm \\in \\arms$, it is represented by a $d_k$-dimensional feature vector and we assume $\\| \\arm \\|_2 \\leq 1$.\nSubsequently, in each round $t$, the learner will observe $K$ arm sets $\\{ \\arms \\}_{k=1}^K$ and thus a total of $\\sum_{k=1}^K n_k$ arms. "
+  }
+ ],
+ "algorithms": [
+  {
+   "id": "a1",
+   "name": "MuFasa",
+   "registry_id": null,
+   "is_new": true,
+   "techniques": [
+    "optimism"
+   ],
+   "requires_knowledge_of": [
+    "T",
+    "S",
+    "C_bar (Lipschitz constant of H)",
+    "delta"
+   ]
+  }
+ ],
+ "results": [
+  {
+   "id": "r1",
+   "setting": "s1",
+   "side": "upper",
+   "algorithm": "a1",
+   "algorithm_class": null,
+   "quantity": "high_probability_regret",
+   "dependence": "worst_case",
+   "comparator": "best_action_per_round",
+   "probability": "high_probability",
+   "horizon": "known",
+   "compute": "exponential",
+   "bound": {
+    "notation": "exact",
+    "expression": "(C_bar*m + 1)*sqrt(T)*2*sqrt(d_eff*log(1 + T/lam) + 1/lam + 1)*(sqrt((d_eff - 2)*log((lam + T)*(1 + m)/(lam*delta)) + 1/lam) + sqrt(lam)*S + 2) + 2*(C_bar*m + 1)",
+    "expression_latex": "( \\bar{C}K+1)  \\sqrt{  T } 2 \\sqrt{ \\widetilde{P} \\log ( 1 + T/\\lambda)+  1/\\lambda +1} \\cdot \\bigg(  \\sqrt{ (\\widetilde{P}-2) \\log \\left( \\frac{ (\\lambda + T)(1+K)}{\\lambda \\delta} \\right) +  1/\\lambda}  + \\lambda^{1/2} S  +2 \\bigg) + 2 (\\bar{C} K+1)",
+    "regime": "network width m_1 = m_2 sufficiently large (polynomial in T, L, 1/lambda)"
+   },
+   "symbols": {
+    "C_bar": "Lipschitz constant of the final reward function H with respect to the sub-reward vector (assumed equal to 1 in the theorem)",
+    "m": "the paper's K: number of bandits (facets), i.e. number of arms played per round",
+    "d_eff": "the paper's \\widetilde{P}: effective dimension of the neural tangent kernel matrix, log det(I + M/lambda) / log(1 + T/lambda)"
+   },
+   "conditions": [
+    "all sub-rewards and the final reward are available in every round",
+    "C_bar = 1",
+    "equal widths and depths: m_1 = m_2, L_1 = L_2",
+    "||theta^*||_2 <= S/sqrt(width) for the NTK linear representation of each reward function",
+    "h_k(0) = 0 and H(0) = 0",
+    "H is C_bar-Lipschitz in the sub-reward vector",
+    "network width >= max{O(T^7 lambda^-7 L^21 (log width)^3), O(lambda^-1/2 L^-3/2 (log(T L^2/delta))^3/2)}"
+   ],
+   "tuning": [
+    "eta = O((T*width*L + width*lambda)^-1)",
+    "J >= O_tilde(T L / lambda) gradient-descent steps",
+    "output dimension of sub-networks = 1",
+    "confidence delta split as delta/(K+1) over the K+1 networks"
+   ],
+   "is_new": true,
+   "source": {
+    "label": "theo:reg",
+    "number": "Theorem (theo:reg)",
+    "quote": "Given the number of rounds $T$ and suppose that the final reward and all the sub-wards are available, let $\\mathcal{F}$ be the neural network model of \\sysn, satisfying the conditions in Theorem \\ref{theo:ucb}. Then, assuming $\\bar{C}=1$, $m_1 = m_2 =m$, $L_1 = L_2 = L$ and thus $P_1 = P_2 =P$, with probability at least $1-\\delta$, the regret of \\sysn is upper bounded by: \\[ \\textbf{Reg} \\leq ( \\bar{C}K+1)  \\sqrt{  T } 2 \\sqrt{ \\widetilde{P} \\log ( 1 + T/\\lambda)+  1/\\lambda +1} \\cdot \\bigg(  \\sqrt{ (\\widetilde{P}-2) \\log \\left( \\frac{ (\\lambda + T)(1+K)}{\\lambda \\delta} \\right) +  1/\\lambda}  + \\lambda^{1/2} S  +2 \\bigg) + 2 (\\bar{C} K+1)"
+   },
+   "confidence": "medium",
+   "notes": "The paper's K (number of bandits) is written as canonical m; the paper's m (network width) does not appear in the bound. The paper summarises this as O_tilde((K+1) sqrt(T)), and O_tilde((C_bar K+1) sqrt(T)) for general C_bar. Regret is defined through expected final rewards but the bound holds with probability 1-delta. The number is printed by a class-file counter not visible in the source (the proof heading reads 'Prove 5.4'), so the label is given instead. Compute marked exponential because the paper states the arm selection enumerates all combinations S_t, whose size grows exponentially in K. The noise variance is not stated; the proof applies the self-normalised bound of Abbasi-Yadkori et al. as if 1-sub-Gaussian."
+  }
+ ],
+ "cited_results": [
+  {
+   "cited_key": "2011improved",
+   "cited_title": "Improved algorithms for linear stochastic bandits",
+   "cited_first_author": "Yasin Abbasi-Yadkori",
+   "cited_year": 2011,
+   "cited_arxiv_id": null,
+   "algorithm_name": null,
+   "algorithm_registry_id": null,
+   "side": "upper",
+   "setting_description": "Single linear contextual bandit with UCB strategy",
+   "bound": {
+    "notation": "O_tilde",
+    "expression": "sqrt(T)",
+    "expression_latex": "\\widetilde{\\mathcal{O}}(\\sqrt{T})",
+    "regime": null
+   },
+   "where": "Section 2 (Related work) and discussion after the regret theorem"
+  },
+  {
+   "cited_key": "valko2013finite",
+   "cited_title": "Finite-time analysis of kernelised contextual bandits",
+   "cited_first_author": "Michal Valko",
+   "cited_year": 2013,
+   "cited_arxiv_id": "1309.6869",
+   "algorithm_name": "KerUCB",
+   "algorithm_registry_id": null,
+   "side": "upper",
+   "setting_description": "Single non-linear (kernelised) contextual bandit",
+   "bound": {
+    "notation": "O_tilde",
+    "expression": "sqrt(T)",
+    "expression_latex": "\\widetilde{\\mathcal{O}}(\\sqrt{T})",
+    "regime": null
+   },
+   "where": "Discussion after the regret theorem (Section 5)"
+  },
+  {
+   "cited_key": "zhou2020neural",
+   "cited_title": "Neural contextual bandits with UCB-based exploration",
+   "cited_first_author": "Dongruo Zhou",
+   "cited_year": 2020,
+   "cited_arxiv_id": null,
+   "algorithm_name": "NeuUCB",
+   "algorithm_registry_id": null,
+   "side": "upper",
+   "setting_description": "Single non-linear contextual bandit with a neural network reward model",
+   "bound": {
+    "notation": "O_tilde",
+    "expression": "sqrt(T)",
+    "expression_latex": "\\widetilde{\\mathcal{O}}(\\sqrt{T})",
+    "regime": null
+   },
+   "where": "Discussion after the regret theorem (Section 5)"
+  }
+ ],
+ "_run": {
+  "backend": "claude_cli",
+  "models": [
+   "claude-fable-5-2"
+  ],
+  "effort": null,
+  "prompt_sha": "f649544fbd01",
+  "schema_version": "0.8",
+  "ontology_version": "bandits-0.8",
+  "variables_version": "0.4",
+  "algorithm_registry_size": 133,
+  "date": "2026-12-08T11:37:05",
+  "source_chars": 98014,
+  "input_tokens": 93650,
+  "output_tokens": 6298,
+  "cost_usd_equiv": 1.0867040000000001,
+  "quote_retry": {
+   "asked": 1,
+   "fixed": 1,
+   "cost_usd_equiv": 0.8649564000000001
+  },
+  "status": "extracted"
+ }
+}

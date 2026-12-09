@@ -1,0 +1,291 @@
+{
+ "schema_version": "0.5",
+ "ontology_version": "bandits-0.5",
+ "paper": {
+  "title": "Value of Information Aware Opportunistic Duty Cycling in Solar Harvesting Sensor Networks",
+  "arxiv_id": "1511.08331",
+  "arxiv_version": null,
+  "year": 2015,
+  "authors": [
+   "Jianhui Zhang"
+  ]
+ },
+ "settings": [
+  {
+   "id": "s1",
+   "name_in_paper": "Budget-dynamic MAB problem (opportunistic duty cycling)",
+   "objective": "cumulative_regret",
+   "feedback": "bandit",
+   "environment": "stochastic_iid",
+   "action_space": "finite_K",
+   "function_class": [],
+   "domain": "not_applicable",
+   "context": "none",
+   "noise": "bounded_01",
+   "learner_knows": [
+    "K"
+   ],
+   "instance_assumptions": [],
+   "extras": [
+    "knapsack_constraints"
+   ],
+   "action_set": {
+    "shape": "not_applicable",
+    "time_varying": "not_applicable",
+    "access": "not_applicable",
+    "norm_bound": "not_applicable",
+    "parameter_set": "not_applicable",
+    "loss_set": "not_applicable",
+    "parameter_structure": "not_applicable",
+    "parameter_sharing": "not_applicable"
+   },
+   "corruption": {
+    "adversary": "not_applicable",
+    "budget_measure": "not_applicable",
+    "structure": "not_applicable",
+    "regret_reference": "not_applicable",
+    "model": "not_applicable",
+    "target": "not_applicable"
+   },
+   "feedback_graph": {
+    "observability": "not_applicable",
+    "time_varying": "not_applicable",
+    "knowledge": "not_applicable",
+    "self_loops": "not_applicable",
+    "directedness": "not_applicable",
+    "generation": "not_applicable",
+    "side_observation_quality": "not_applicable"
+   },
+   "noise_detail": {
+    "variance": "unspecified",
+    "moment": "not_applicable"
+   },
+   "combinatorial": {
+    "family": "not_applicable",
+    "reward": "not_applicable",
+    "loss_scale": "not_applicable",
+    "outcome_dependence": "not_applicable",
+    "item_features": "not_applicable"
+   },
+   "reward_model": {
+    "kind": "not_applicable",
+    "selection": "not_applicable"
+   },
+   "constraints": {
+    "kind": "hard_budget",
+    "violation": "unspecified",
+    "known_baseline": "not_applicable",
+    "signal": "observed_noisy"
+   },
+   "preference": {
+    "model": "not_applicable",
+    "winner": "not_applicable",
+    "comparison": "not_applicable",
+    "regret_type": "not_applicable"
+   },
+   "partial_monitoring": {
+    "observability": "not_applicable",
+    "structure": "not_applicable"
+   },
+   "delay": {
+    "generation": "not_applicable",
+    "knowledge": "not_applicable",
+    "observability": "not_applicable",
+    "coupling": "not_applicable"
+   },
+   "target_functional": {
+    "kind": "not_applicable"
+   },
+   "privacy": {
+    "model": "not_applicable",
+    "protected": "not_applicable",
+    "type": "not_applicable"
+   },
+   "batched": {
+    "grid": "not_applicable"
+   },
+   "query_cost": {
+    "kind": "arm_dependent_known",
+    "budget_type": "total_cost"
+   },
+   "market": {
+    "mechanism": "not_applicable",
+    "value_timing": "not_applicable"
+   },
+   "kernel": {
+    "family": "not_applicable"
+   },
+   "parameters": {
+    "K": "4"
+   },
+   "in_scope": true,
+   "out_of_scope_reason": null,
+   "unmapped": [
+    "Budget (harvested energy) arrives dynamically over time as a stochastic (Markov) process; storing energy incurs loss via charge efficiency lambda<1",
+    "Rewards (VoI) and harvested energy are modelled as first-order stationary Markov processes, though analysis uses Hoeffding with constant conditional mean",
+    "Arm 4 (store energy) yields zero reward; arms have known per-pull energy costs c_j",
+    "Regret comparator is the best single arm's expected reward (stand-in for the optimal scheme)"
+   ],
+   "definition_quote": "If treating the sensor node as the gambler, the harvested energy is the budget of the gambler and the four actions represent the four arms of the bandit machine ..., the opportunistic duty cycling can be formulated as the budget-dynamic MAB problem."
+  }
+ ],
+ "algorithms": [
+  {
+   "id": "a1",
+   "name": "ODC (Opportunistic Duty Cycling) with AVA threshold adjustment",
+   "registry_id": null,
+   "is_new": true,
+   "techniques": [
+    "optimism",
+    "other"
+   ],
+   "requires_knowledge_of": [
+    "K"
+   ]
+  }
+ ],
+ "results": [
+  {
+   "id": "r1",
+   "setting": "s1",
+   "side": "upper",
+   "algorithm": "a1",
+   "algorithm_class": null,
+   "quantity": "other",
+   "dependence": "instance_dependent",
+   "comparator": "best_fixed_action",
+   "probability": "expectation",
+   "horizon": "known",
+   "compute": "polynomial",
+   "bound": {
+    "notation": "exact",
+    "expression": "(c_max/c_min)**2*eps_prime*log(T_prime)/Delta_i**2 + 2",
+    "expression_latex": "(\\frac{c_{max}}{c_{min}})^2\\frac{\\varepsilon'\\ln|T'|}{\\Delta_j^2}+2",
+    "regime": "as |T_a| -> infinity"
+   },
+   "symbols": {
+    "c_max": "max per-pull energy cost over arms 1-3",
+    "c_min": "min per-pull energy cost over arms 1-3",
+    "eps_prime": "exploration constant epsilon' >= 1 in UCB padding",
+    "T_prime": "number of slots in which harvested energy exceeds the operating threshold"
+   },
+   "conditions": [
+    "rewards in [0,1] (Hoeffding)"
+   ],
+   "tuning": [
+    "eps_prime >= 1"
+   ],
+   "is_new": true,
+   "source": {
+    "label": "lemma:epected number of single arm",
+    "number": "Lemma 2",
+    "quote": "For an arbitrary arm $\\arm_j$, $j=1,2 \\text{ or } 3$, the expected times that it is pulled in the period $\\period$,  is:\n\\begin{equation}\n\\expect[\\pullarmnumber_j(\\period)]<(\\frac{\\cost_{max}}{\\cost_{min}})^2\\frac{\\parae'\\ln|\\period'|}{\\rewardd_j^2}+2\n\\end{equation}\nwhere $\\rewardd_j$ is the difference of the expected reward between the optimal algorithm $\\scheme^*$ and the arm $\\arm_j$.\n$\\cost_{max}=\\max_{j=1,2,3} \\cost_j$ an $\\cost_{min}=\\min_{j=1,2,3} \\cost_j$."
+   },
+   "confidence": "low",
+   "notes": "Bound on expected number of pulls of a suboptimal arm (quantity other). Proof is informal and states the bound in the limit |T_a| -> infinity."
+  },
+  {
+   "id": "r2",
+   "setting": "s1",
+   "side": "upper",
+   "algorithm": "a1",
+   "algorithm_class": null,
+   "quantity": "other",
+   "dependence": "instance_dependent",
+   "comparator": "best_fixed_action",
+   "probability": "expectation",
+   "horizon": "known",
+   "compute": "polynomial",
+   "bound": {
+    "notation": "exact",
+    "expression": "(c_max/c_min)**2*eps_prime*log(T_prime)/Delta_min**2 + 1",
+    "expression_latex": "(\\frac{c_{max}}{c_{min}})^2\\frac{\\varepsilon'\\ln|T'|}{\\Delta_4^2}+1",
+    "regime": "as |T_a| -> infinity"
+   },
+   "symbols": {
+    "c_max": "max per-pull energy cost over arms 1-3",
+    "c_min": "min per-pull energy cost over arms 1-3",
+    "eps_prime": "exploration constant epsilon' >= 1",
+    "T_prime": "number of slots in which harvested energy exceeds the operating threshold"
+   },
+   "conditions": [
+    "rewards in [0,1] (Hoeffding)"
+   ],
+   "tuning": [
+    "eps_prime >= 1"
+   ],
+   "is_new": true,
+   "source": {
+    "label": "lemma:epected number of single arm 4",
+    "number": "Lemma 3",
+    "quote": "The expected times to pull the arm $\\arm_4$ in the period $\\period$,  is:\n\\begin{equation}\n\\expect[\\pullarmnumber_4(\\period)]<(\\frac{\\cost_{max}}{\\cost_{min}})^2\\frac{\\parae'\\ln|\\period'|}{\\rewardd_4^2}+1\n\\end{equation}\nwhere $\\rewardd_4=\\min\\limits_{j=1,2,3}\\rewardd_j$."
+   },
+   "confidence": "low",
+   "notes": "Expected number of energy-storing pulls; Delta_4 = min_j Delta_j mapped to Delta_min."
+  },
+  {
+   "id": "r3",
+   "setting": "s1",
+   "side": "upper",
+   "algorithm": "a1",
+   "algorithm_class": null,
+   "quantity": "pseudo_regret",
+   "dependence": "instance_dependent",
+   "comparator": "best_fixed_action",
+   "probability": "expectation",
+   "horizon": "known",
+   "compute": "polynomial",
+   "bound": {
+    "notation": "exact",
+    "expression": "sum_subopt((c_max/c_min)**2*eps_prime*log(T_prime)/Delta_i + 2*Delta_i) + mu_star*((c_max/c_min)**2*eps_prime*log(T_prime)/Delta_min**2 + 1)",
+    "expression_latex": "\\sum^{K-1}_{j=1}[(\\frac{c_{max}}{c_{min}})^2\\frac{\\varepsilon'\\ln|T'|}{\\Delta_j}+2\\Delta_j]+u^{*'}[(\\frac{c_{max}}{c_{min}})^2\\frac{\\varepsilon'\\ln\\Psi(|T'|)}{\\Delta_4^2}+1]",
+    "regime": null
+   },
+   "symbols": {
+    "c_max": "max per-pull energy cost over arms 1-3",
+    "c_min": "min per-pull energy cost over arms 1-3",
+    "eps_prime": "exploration constant epsilon' >= 1",
+    "T_prime": "number of slots in which harvested energy exceeds the operating threshold"
+   },
+   "conditions": [
+    "dynamic energy budget E(T) > 0",
+    "rewards in [0,1] (Hoeffding)"
+   ],
+   "tuning": [
+    "eps_prime >= 1"
+   ],
+   "is_new": true,
+   "source": {
+    "label": null,
+    "number": "Theorem 4",
+    "quote": "For the dynamic energy budget $\\Energy(\\period)>0$, the expectation of  \\protocol's regret  is at  most:\n\\begin{equation}\\label{equ:regret boundary}\\sum^{\\armnum-1}\\limits_{j=1}[(\\frac{\\cost_{max}}{\\cost_{min}})^2\\frac{\\parae'\\ln|\\period'|}{\\rewardd_j}+2\\rewardd_j]+u^{*'}[(\\frac{\\cost_{max}}{\\cost_{min}})^2\\frac{\\parae'\\ln\\pullarmnumtotal(|\\period'|)}{\\rewardd_4^2}+1]\n\\end{equation}\nwhere $\\parae'\\geq 1$ is a constant, and $u^{*'}$ is the reward expectation of the optimal algorithm."
+   },
+   "confidence": "low",
+   "notes": "Sum over arms j=1..3 (reward-giving arms) mapped to sum_subopt. Regret defined against the best single arm's expected reward. ln Psi(|T'|) = ln|T'| since Psi(T')=|T'|. Delta_4=min Delta_j mapped to Delta_min; u*' mapped to mu_star. Analysis informal."
+  }
+ ],
+ "cited_results": [],
+ "_run": {
+  "backend": "claude_cli",
+  "models": [
+   "claude-opus-5-5"
+  ],
+  "effort": null,
+  "prompt_sha": "f649544fbd01",
+  "schema_version": "0.8",
+  "ontology_version": "bandits-0.8",
+  "variables_version": "0.4",
+  "algorithm_registry_size": 133,
+  "date": "2026-12-08T13:23:11",
+  "source_chars": 93895,
+  "input_tokens": 83267,
+  "output_tokens": 5124,
+  "cost_usd_equiv": 0.441008,
+  "quote_retry": {
+   "asked": 3,
+   "fixed": 3,
+   "cost_usd_equiv": 0.3504644
+  },
+  "status": "extracted"
+ }
+}

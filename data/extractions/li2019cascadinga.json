@@ -1,0 +1,248 @@
+{
+ "schema_version": "0.5",
+ "ontology_version": "bandits-0.5",
+ "paper": {
+  "title": "Cascading Hybrid Bandits: Online Learning to Rank for Relevance and Diversity",
+  "arxiv_id": "1912.00508",
+  "arxiv_version": null,
+  "year": 2019,
+  "authors": [
+   "Chang Li",
+   "Haoyun Feng",
+   "Maarten de Rijke"
+  ]
+ },
+ "settings": [
+  {
+   "id": "s1",
+   "name_in_paper": "Cascade hybrid bandits (CHB)",
+   "objective": "cumulative_regret",
+   "feedback": "cascade",
+   "environment": "stochastic_iid",
+   "action_space": "combinatorial",
+   "function_class": [],
+   "domain": "not_applicable",
+   "context": "none",
+   "noise": "bernoulli",
+   "learner_knows": [
+    "T",
+    "S"
+   ],
+   "instance_assumptions": [],
+   "extras": [],
+   "action_set": {
+    "shape": "finite",
+    "time_varying": "fixed",
+    "access": "explicit",
+    "norm_bound": "unspecified",
+    "parameter_set": "l2_ball",
+    "loss_set": "not_applicable",
+    "parameter_structure": "dense",
+    "parameter_sharing": "shared"
+   },
+   "corruption": {
+    "adversary": "not_applicable",
+    "budget_measure": "not_applicable",
+    "structure": "not_applicable",
+    "regret_reference": "not_applicable",
+    "model": "not_applicable",
+    "target": "not_applicable"
+   },
+   "feedback_graph": {
+    "observability": "not_applicable",
+    "time_varying": "not_applicable",
+    "knowledge": "not_applicable",
+    "self_loops": "not_applicable",
+    "directedness": "not_applicable",
+    "generation": "not_applicable",
+    "side_observation_quality": "not_applicable"
+   },
+   "noise_detail": {
+    "variance": "unspecified",
+    "moment": "not_applicable"
+   },
+   "combinatorial": {
+    "family": "ordered_list",
+    "reward": "click_model",
+    "loss_scale": "per_action",
+    "outcome_dependence": "independent",
+    "item_features": "linear"
+   },
+   "reward_model": {
+    "kind": "not_applicable",
+    "selection": "not_applicable"
+   },
+   "constraints": {
+    "kind": "not_applicable",
+    "violation": "not_applicable",
+    "known_baseline": "not_applicable",
+    "signal": "not_applicable"
+   },
+   "preference": {
+    "model": "not_applicable",
+    "winner": "not_applicable",
+    "comparison": "not_applicable",
+    "regret_type": "not_applicable"
+   },
+   "partial_monitoring": {
+    "observability": "not_applicable",
+    "structure": "not_applicable"
+   },
+   "delay": {
+    "generation": "not_applicable",
+    "knowledge": "not_applicable",
+    "observability": "not_applicable",
+    "coupling": "not_applicable"
+   },
+   "target_functional": {
+    "kind": "not_applicable"
+   },
+   "privacy": {
+    "model": "not_applicable",
+    "protected": "not_applicable",
+    "type": "not_applicable"
+   },
+   "batched": {
+    "grid": "not_applicable"
+   },
+   "query_cost": {
+    "kind": "not_applicable",
+    "budget_type": "not_applicable"
+   },
+   "market": {
+    "mechanism": "not_applicable",
+    "value_timing": "not_applicable"
+   },
+   "kernel": {
+    "family": "not_applicable"
+   },
+   "parameters": {},
+   "in_scope": true,
+   "out_of_scope_reason": null,
+   "unmapped": [
+    "Attraction probability of an item is a hybrid z_a^T beta* + omega_a^T theta*, where omega_a is the probabilistic topic-coverage gain given higher-ranked items (position/order-dependent submodular part) and z_a a relevance feature",
+    "Regret measured against an eta-approximation (greedy benchmark) of the optimal ranked list, eta = (1-1/e) max{1/K, 1-(K-1)alpha_max/2}"
+   ],
+   "definition_quote": "Now, we define our learning problem, \\acf{CHB}, as a tuple $(\\cD, \\vtheta^*, \\vbeta^*,  K)$. Here, $\\cD = [L]$ is the item candidate set and each item $a$ can be represented by a feature vector $[\\vx_a^T, \\vz_a^T]^T$ ... $\\alpha(\\cR(i)) =  \\vz_{\\cR(i)}^T\\vbeta^* +  \\vomega_{\\cR(i)}^T\\vtheta^*$"
+  }
+ ],
+ "algorithms": [
+  {
+   "id": "a1",
+   "name": "CascadeHybrid",
+   "registry_id": null,
+   "is_new": true,
+   "techniques": [
+    "optimism"
+   ],
+   "requires_knowledge_of": [
+    "T",
+    "S"
+   ]
+  }
+ ],
+ "results": [
+  {
+   "id": "r1",
+   "setting": "s1",
+   "side": "upper",
+   "algorithm": "a1",
+   "algorithm_class": null,
+   "quantity": "alpha_regret",
+   "dependence": "worst_case",
+   "comparator": "best_fixed_action",
+   "probability": "expectation",
+   "horizon": "known",
+   "compute": "polynomial",
+   "bound": {
+    "notation": "exact",
+    "expression": "2*gamma_expl*sqrt(2*T*m*(m_rel + d_topic)*log(1 + T*m/(m_rel + d_topic))) + 1",
+    "expression_latex": "2\\gamma \\sqrt{{2nK(m+d)\\log{\\left(1+\\frac{nK}{m+d}\\right)}}} + 1",
+    "regime": null
+   },
+   "symbols": {
+    "gamma_expl": "exploration parameter gamma of CascadeHybrid",
+    "m_rel": "dimension of relevance features z_a (paper's m)",
+    "d_topic": "number of topics / dimension of topic-coverage features (paper's d)",
+    "m": "number of positions in the ranked list (paper's K)"
+   },
+   "conditions": [
+    "||w*||_2 <= 1 where w* = [theta*; beta*]",
+    "x_a in [0,1]^d_topic",
+    "regret is eta-scaled with eta = (1-1/e) max{1/K, 1-(K-1)alpha_max/2}"
+   ],
+   "tuning": [
+    "gamma >= sqrt((m_rel+d_topic) log(1 + T m/(m_rel+d_topic)) + 2 log T) + ||w*||_2"
+   ],
+   "is_new": true,
+   "source": {
+    "label": "th: regret",
+    "number": "Theorem 1",
+    "quote": "For  $\\norm{\\vw^*} \\leq 1$ and any $\\gamma \\geq \\sqrt{(m+d)\\log\\left(1+\\frac{nK}{m+d}\\right) + 2\\log(n)} + \\norm{\\vw^*}$, we have $R_{\\eta}(n) \\leq 2\\gamma \\sqrt{{2nK(m+d)\\log{\\left(1+\\frac{nK}{m+d}\\right)}}} + 1.$"
+   },
+   "confidence": "medium",
+   "notes": "Paper's n = T, K = list length (canonical m), L = number of items, m and d = feature dims (renamed m_rel, d_topic). Regret is eta-scaled against eta*r(R*), defined through expected reward; recorded as alpha_regret with alpha_apx = eta. Horizon known since gamma depends on n."
+  },
+  {
+   "id": "r2",
+   "setting": "s1",
+   "side": "upper",
+   "algorithm": "a1",
+   "algorithm_class": null,
+   "quantity": "alpha_regret",
+   "dependence": "worst_case",
+   "comparator": "best_fixed_action",
+   "probability": "expectation",
+   "horizon": "known",
+   "compute": "polynomial",
+   "bound": {
+    "notation": "O_tilde",
+    "expression": "(m_rel + d_topic)*sqrt(m*T)",
+    "expression_latex": "\\tilde{O}((m+d)\\sqrt{Kn})",
+    "regime": null
+   },
+   "symbols": {
+    "m_rel": "dimension of relevance features z_a (paper's m)",
+    "d_topic": "number of topics (paper's d)",
+    "m": "number of positions (paper's K)"
+   },
+   "conditions": [
+    "||w*||_2 <= 1"
+   ],
+   "tuning": [
+    "gamma set at its lower bound in Theorem 1"
+   ],
+   "is_new": true,
+   "source": {
+    "label": "th: regret",
+    "number": "Theorem 1",
+    "quote": "Combining \\cref{eq:gamma,eq:regret bound}, we have $R_\\eta(n) = \\tilde{O}((m+d)\\sqrt{Kn})$, where the $\\tilde{O}$ notation ignores logarithmic factors."
+   },
+   "confidence": "medium",
+   "notes": "Simplified form of Theorem 1 stated in text right after the theorem."
+  }
+ ],
+ "cited_results": [],
+ "_run": {
+  "backend": "claude_cli",
+  "models": [
+   "claude-opus-5-5"
+  ],
+  "effort": null,
+  "prompt_sha": "f649544fbd01",
+  "schema_version": "0.8",
+  "ontology_version": "bandits-0.8",
+  "variables_version": "0.4",
+  "algorithm_registry_size": 133,
+  "date": "2026-12-08T13:12:52",
+  "source_chars": 95876,
+  "input_tokens": 93430,
+  "output_tokens": 3961,
+  "cost_usd_equiv": 0.499052,
+  "quote_retry": {
+   "asked": 0,
+   "fixed": 0
+  },
+  "status": "extracted"
+ }
+}

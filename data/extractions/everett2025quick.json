@@ -1,0 +1,215 @@
+{
+ "schema_version": "0.5",
+ "ontology_version": "bandits-0.5",
+ "paper": {
+  "title": "Quick-Draw Bandits: Quickly Optimizing in Nonstationary Environments with Extremely Many Arms",
+  "arxiv_id": "2505.24692",
+  "arxiv_version": null,
+  "year": 2025,
+  "authors": [
+   "Derek Everett",
+   "Fred Lu",
+   "Edward Raff",
+   "Fernando Camacho",
+   "James Holt"
+  ]
+ },
+ "settings": [
+  {
+   "id": "s1",
+   "name_in_paper": "Stationary Lipschitz reward over a metric space (Quick-Draw regret analysis)",
+   "objective": "cumulative_regret",
+   "feedback": "bandit",
+   "environment": "stochastic_iid",
+   "action_space": "lipschitz_metric",
+   "function_class": [
+    "lipschitz",
+    "bounded"
+   ],
+   "domain": "constrained",
+   "context": "none",
+   "noise": "bounded_pm1",
+   "learner_knows": [
+    "T",
+    "L_lip"
+   ],
+   "instance_assumptions": [],
+   "extras": [],
+   "action_set": {
+    "shape": "not_applicable",
+    "time_varying": "not_applicable",
+    "access": "not_applicable",
+    "norm_bound": "not_applicable",
+    "parameter_set": "not_applicable",
+    "loss_set": "not_applicable",
+    "parameter_structure": "not_applicable",
+    "parameter_sharing": "not_applicable"
+   },
+   "corruption": {
+    "adversary": "not_applicable",
+    "budget_measure": "not_applicable",
+    "structure": "not_applicable",
+    "regret_reference": "not_applicable",
+    "model": "not_applicable",
+    "target": "not_applicable"
+   },
+   "feedback_graph": {
+    "observability": "not_applicable",
+    "time_varying": "not_applicable",
+    "knowledge": "not_applicable",
+    "self_loops": "not_applicable",
+    "directedness": "not_applicable",
+    "generation": "not_applicable",
+    "side_observation_quality": "not_applicable"
+   },
+   "noise_detail": {
+    "variance": "unspecified",
+    "moment": "not_applicable"
+   },
+   "combinatorial": {
+    "family": "not_applicable",
+    "reward": "not_applicable",
+    "loss_scale": "not_applicable",
+    "outcome_dependence": "not_applicable",
+    "item_features": "not_applicable"
+   },
+   "reward_model": {
+    "kind": "not_applicable",
+    "selection": "not_applicable"
+   },
+   "constraints": {
+    "kind": "not_applicable",
+    "violation": "not_applicable",
+    "known_baseline": "not_applicable",
+    "signal": "not_applicable"
+   },
+   "preference": {
+    "model": "not_applicable",
+    "winner": "not_applicable",
+    "comparison": "not_applicable",
+    "regret_type": "not_applicable"
+   },
+   "partial_monitoring": {
+    "observability": "not_applicable",
+    "structure": "not_applicable"
+   },
+   "delay": {
+    "generation": "not_applicable",
+    "knowledge": "not_applicable",
+    "observability": "not_applicable",
+    "coupling": "not_applicable"
+   },
+   "target_functional": {
+    "kind": "not_applicable"
+   },
+   "privacy": {
+    "model": "not_applicable",
+    "protected": "not_applicable",
+    "type": "not_applicable"
+   },
+   "batched": {
+    "grid": "not_applicable"
+   },
+   "query_cost": {
+    "kind": "not_applicable",
+    "budget_type": "not_applicable"
+   },
+   "market": {
+    "mechanism": "not_applicable",
+    "value_timing": "not_applicable"
+   },
+   "kernel": {
+    "family": "not_applicable"
+   },
+   "parameters": {},
+   "in_scope": true,
+   "out_of_scope_reason": null,
+   "unmapped": [
+    "reward noise symmetric around the mean (assumed in Section 4) and bounded |eps|<=1 (used in proof)",
+    "metric space normalized so that D(x_i,x_j) <= 1"
+   ],
+   "definition_quote": "We assume that the action space consists of arms labeled $x$ in a metric space $\\mathcal{X}$, with normalized distance metric $D(x_i, x_j) \\leq 1$, and that the mean payout function $\\mu(x,t)$ is a continuous Lipschitz function ... we bound the payout $\\mu(x, t)\\in[0, 1]$. ... we suppose that the reward of each arm $x\\in\\mathcal{X}$ follows a symmetric distribution around the mean function"
+  }
+ ],
+ "algorithms": [
+  {
+   "id": "a1",
+   "name": "Quick-Draw Multi-Armed Bandit Policy",
+   "registry_id": null,
+   "is_new": true,
+   "techniques": [
+    "optimism"
+   ],
+   "requires_knowledge_of": [
+    "T",
+    "L_lip"
+   ]
+  }
+ ],
+ "results": [
+  {
+   "id": "r1",
+   "setting": "s1",
+   "side": "upper",
+   "algorithm": "a1",
+   "algorithm_class": null,
+   "quantity": "high_probability_regret",
+   "dependence": "worst_case",
+   "comparator": "best_fixed_action",
+   "probability": "high_probability",
+   "horizon": "known",
+   "compute": "polynomial",
+   "bound": {
+    "notation": "exact",
+    "expression": "4*C_QD*L_lip + 8*C_QD**2*sqrt(T)*log(2*T**2/delta)**2",
+    "expression_latex": "R_T \\leq 4CL + 8C^2\\sqrt{T}\\ln^2(2T^2/\\delta)",
+    "regime": null
+   },
+   "symbols": {
+    "C_QD": "C = sqrt(rho^2 + 1/ell_x^2), function of algorithm hyperparameters rho and ell_x",
+    "rho": "algorithm hyperparameter (irreducible noise scale)",
+    "ell_x": "spatial bandwidth hyperparameter"
+   },
+   "conditions": [
+    "mean reward Lipschitz with constant L w.r.t. metric D with D <= 1",
+    "mean rewards in [0,1]",
+    "noise symmetric around the mean with |eps| <= 1"
+   ],
+   "tuning": [
+    "ell_x <= 1/sqrt(T_max - rho^2)",
+    "gamma_T = 2L + 4 C_1 ln^2(2T^2/delta), C_1 = sqrt(rho^2+1/ell_x^2)/rho^2"
+   ],
+   "is_new": true,
+   "source": {
+    "label": "thm:total_regret",
+    "number": "Theorem (thm:total_regret)",
+    "quote": "Let $\\delta > 0$. Run the Quick-Draw algorithm for $T_{\\max}$ iterations where $T_{\\max}$ can be arbitrarily large. If $\\gamma_T$ and $\\ell_x$ are set as before, then with probability $1-\\delta$, the cumulative regret is $$R_T \\leq 4CL + 8C^2\\sqrt{T}\\ln^2(2T^2/\\delta)$$ where $C\\coloneqq \\sqrt{\\rho^2 + 1/\\ell_x^2}$. This gives the asymptotic regret $$R_T = \\mathcal{O}\\Big(C^2 \\sqrt{T} \\ln^2(2T^2/\\delta)\\Big)$$"
+   },
+   "confidence": "medium",
+   "notes": "Recorded as stated. Caution: the required tuning ell_x <= 1/sqrt(T_max - rho^2) makes C^2 >= T_max, so the bound is not actually O(sqrt T) in T; also the proof's algebra is loose. Regret defined via means (paper's sign convention reversed). Algorithm needs L (in gamma) and T_max (for ell_x), so horizon treated as known. Noise mapped to bounded_pm1 since proof uses |eps|<=1. The O(C^2 sqrt(T) ln^2) restatement in same theorem not recorded separately."
+  }
+ ],
+ "cited_results": [],
+ "_run": {
+  "backend": "claude_cli",
+  "models": [
+   "claude-opus-5-5"
+  ],
+  "effort": null,
+  "prompt_sha": "f649544fbd01",
+  "schema_version": "0.8",
+  "ontology_version": "bandits-0.8",
+  "variables_version": "0.4",
+  "algorithm_registry_size": 133,
+  "date": "2026-12-08T13:51:29",
+  "source_chars": 73382,
+  "input_tokens": 76412,
+  "output_tokens": 3230,
+  "cost_usd_equiv": 0.34828800000000004,
+  "quote_retry": {
+   "asked": 0,
+   "fixed": 0
+  },
+  "status": "extracted"
+ }
+}

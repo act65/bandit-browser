@@ -1,0 +1,298 @@
+{
+ "schema_version": "0.5",
+ "ontology_version": "bandits-0.5",
+ "paper": {
+  "title": "Bandit Theory and Thompson Sampling-Guided Directed Evolution for Sequence Optimization",
+  "arxiv_id": "2206.02092",
+  "arxiv_version": null,
+  "year": 2022,
+  "authors": [
+   "Hui Yuan",
+   "Chengzhuo Ni",
+   "Huazheng Wang",
+   "Xuezhou Zhang",
+   "Le Cong",
+   "Csaba Szepesvári",
+   "Mengdi Wang"
+  ]
+ },
+ "settings": [
+  {
+   "id": "s1",
+   "name_in_paper": "Bandit model for directed evolution (linear Bayesian utility, binary motif features)",
+   "objective": "cumulative_regret",
+   "feedback": "bandit",
+   "environment": "stochastic_iid",
+   "action_space": "linear_finite",
+   "function_class": [],
+   "domain": "not_applicable",
+   "context": "none",
+   "noise": "gaussian_known_variance",
+   "learner_knows": [
+    "T",
+    "d",
+    "sigma",
+    "prior"
+   ],
+   "instance_assumptions": [
+    "bayesian_prior"
+   ],
+   "extras": [
+    "batched"
+   ],
+   "action_set": {
+    "shape": "finite",
+    "time_varying": "fixed",
+    "access": "not_applicable",
+    "norm_bound": "bounded_L",
+    "parameter_set": "unbounded",
+    "loss_set": "not_applicable",
+    "parameter_structure": "dense",
+    "parameter_sharing": "shared"
+   },
+   "corruption": {
+    "adversary": "not_applicable",
+    "budget_measure": "not_applicable",
+    "structure": "not_applicable",
+    "regret_reference": "not_applicable",
+    "model": "not_applicable",
+    "target": "not_applicable"
+   },
+   "feedback_graph": {
+    "observability": "not_applicable",
+    "time_varying": "not_applicable",
+    "knowledge": "not_applicable",
+    "self_loops": "not_applicable",
+    "directedness": "not_applicable",
+    "generation": "not_applicable",
+    "side_observation_quality": "not_applicable"
+   },
+   "noise_detail": {
+    "variance": "homoscedastic",
+    "moment": "not_applicable"
+   },
+   "combinatorial": {
+    "family": "not_applicable",
+    "reward": "not_applicable",
+    "loss_scale": "not_applicable",
+    "outcome_dependence": "not_applicable",
+    "item_features": "not_applicable"
+   },
+   "reward_model": {
+    "kind": "not_applicable",
+    "selection": "not_applicable"
+   },
+   "constraints": {
+    "kind": "not_applicable",
+    "violation": "not_applicable",
+    "known_baseline": "not_applicable",
+    "signal": "not_applicable"
+   },
+   "preference": {
+    "model": "not_applicable",
+    "winner": "not_applicable",
+    "comparison": "not_applicable",
+    "regret_type": "not_applicable"
+   },
+   "partial_monitoring": {
+    "observability": "not_applicable",
+    "structure": "not_applicable"
+   },
+   "delay": {
+    "generation": "not_applicable",
+    "knowledge": "not_applicable",
+    "observability": "not_applicable",
+    "coupling": "not_applicable"
+   },
+   "target_functional": {
+    "kind": "not_applicable"
+   },
+   "privacy": {
+    "model": "not_applicable",
+    "protected": "not_applicable",
+    "type": "not_applicable"
+   },
+   "batched": {
+    "grid": "static"
+   },
+   "query_cost": {
+    "kind": "not_applicable",
+    "budget_type": "not_applicable"
+   },
+   "market": {
+    "mechanism": "not_applicable",
+    "value_timing": "not_applicable"
+   },
+   "kernel": {
+    "family": "not_applicable"
+   },
+   "parameters": {},
+   "in_scope": true,
+   "out_of_scope_reason": null,
+   "unmapped": [
+    "Actions are binary vectors in {0,1}^d (norm sqrt(d)); the learner cannot choose actions freely but only selects among sequences generated from an evolving population of size M via mutation and recombination",
+    "Each round M sequences are evaluated (batch of size M, posterior updated once per round); regret summed over all M evaluated sequences",
+    "Gaussian prior theta* ~ N(0, lambda^{-1} I)"
+   ],
+   "definition_quote": "Assume the utility $f_{\\theta^{\\star}}$ is a linear function parameterized by $\\theta^{\\star} \\in \\mathbb{R}^{d}$, which is sampled from a Gaussian prior ... Upon querying the utility of $x$, we get an independent noisy evaluation given by $u(x) \\sim \\mathcal{N}( f_{\\theta^{\\star}} (x), \\sigma^2)$. ... $\\operatorname{BayesRGT}(T, M) = \\mathbb{E}[\\sum_{t=1}^T \\sum_{i=1}^M (f_{\\theta^{\\star}}(x^{\\star}) - f_{\\theta^{\\star}}(x_{t,i}))]$"
+  }
+ ],
+ "algorithms": [
+  {
+   "id": "a1",
+   "name": "Thompson Sampling-Guided Directed Evolution (TS-DE)",
+   "registry_id": null,
+   "is_new": true,
+   "techniques": [
+    "thompson_sampling",
+    "other"
+   ],
+   "requires_knowledge_of": [
+    "T",
+    "sigma",
+    "prior",
+    "d"
+   ]
+  }
+ ],
+ "results": [
+  {
+   "id": "r1",
+   "setting": "s1",
+   "side": "upper",
+   "algorithm": "a1",
+   "algorithm_class": null,
+   "quantity": "bayesian_regret",
+   "dependence": "worst_case",
+   "comparator": "best_fixed_action",
+   "probability": "expectation",
+   "horizon": "known",
+   "compute": "polynomial",
+   "bound": {
+    "notation": "O_tilde",
+    "expression": "d**2*sqrt(M_pop*T)/(mu_mut*sqrt(lambda_prior))",
+    "expression_latex": "\\tilde O \\left( \\frac{d}{\\mu \\sqrt{\\lambda}} \\cdot d \\sqrt{MT} \\right)",
+    "regime": "M = Omega(log(d*T)/mu^2)"
+   },
+   "symbols": {
+    "M_pop": "population size = number of sequences evaluated per round",
+    "mu_mut": "mutation rate of the directed mutation module",
+    "lambda_prior": "precision of the Gaussian prior theta* ~ N(0, lambda^{-1} I)"
+   },
+   "conditions": [
+    "features are binary motif vectors in {0,1}^d",
+    "theta* ~ N(0, lambda^{-1} I)",
+    "Gaussian noise with known variance sigma^2",
+    "population size M = Omega(log(dT)/mu^2)",
+    "actions restricted to sequences generated by mutation and crossover from the current population"
+   ],
+   "tuning": [
+    "posterior sampling with Gaussian posterior N(hat theta_t, V_t^{-1})"
+   ],
+   "is_new": true,
+   "source": {
+    "label": "main_thm",
+    "number": "Theorem 8",
+    "quote": "Under Assumption \\ref{asmp_linearf} and  \\ref{asmp_noise}, when the population size is sufficient s.t. $M = \\Omega \\left(  \\frac{\\log(d T)}{\\mu^2} \\right)$, Alg.$\\ref{alg:one-level(PS)}$ admits its Bayesian regret s.t. $\\operatorname{BayesRGT}(T, M) = \\tilde O \\left( \\frac{d}{\\mu \\sqrt{\\lambda}} \\cdot d \\sqrt{MT} \\right)$. If we let $\\lambda=1,\\mu =1/2, \\sigma^2=1$, the Bayesian regret simplifies to $\\tilde O(d^2 \\sqrt{MT})$."
+   },
+   "confidence": "medium",
+   "notes": "With lambda=1, mu=1/2, sigma^2=1 simplifies to O~(d^2 sqrt(MT)). Total regret over T*M evaluations. Comparator is the global optimum x* over {0,1}^d. sigma dependence hidden. Theorem 7 (ascent property of crossover-selection) is an optimisation-progress statement, not recorded."
+  }
+ ],
+ "cited_results": [
+  {
+   "cited_key": "kalkanli2020improved",
+   "cited_title": "An improved regret bound for thompson sampling in the gaussian linear bandit setting",
+   "cited_first_author": "Cem Kalkanlı",
+   "cited_year": 2020,
+   "cited_arxiv_id": null,
+   "algorithm_name": "Thompson Sampling",
+   "algorithm_registry_id": "posterior_sampling",
+   "side": "upper",
+   "setting_description": "Bayesian regret of Thompson sampling in Gaussian linear bandit",
+   "bound": {
+    "notation": "O_tilde",
+    "expression": "d*sqrt(T)",
+    "expression_latex": "\\tilde O(d\\sqrt{T})",
+    "regime": null
+   },
+   "where": "Remark on regret bound (Section 5.2)"
+  },
+  {
+   "cited_key": "han2020sequential",
+   "cited_title": "Sequential batch learning in finite-action linear contextual bandits",
+   "cited_first_author": "Yanjun Han",
+   "cited_year": 2020,
+   "cited_arxiv_id": "2004.06321",
+   "algorithm_name": null,
+   "algorithm_registry_id": null,
+   "side": "upper",
+   "setting_description": "contextual linear bandit with batch updates of size M",
+   "bound": {
+    "notation": "O_tilde",
+    "expression": "d*sqrt(M_pop*T)",
+    "expression_latex": "\\tilde O(d \\sqrt{MT})",
+    "regime": null
+   },
+   "where": "Remark on regret bound (Section 5.2)"
+  },
+  {
+   "cited_key": "li2010contextual",
+   "cited_title": "A contextual-bandit approach to personalized news article recommendation",
+   "cited_first_author": "Lihong Li",
+   "cited_year": 2010,
+   "cited_arxiv_id": null,
+   "algorithm_name": "LinUCB",
+   "algorithm_registry_id": "lin_ucb",
+   "side": "upper",
+   "setting_description": "linear bandits",
+   "bound": {
+    "notation": "O_tilde",
+    "expression": "d*sqrt(T)",
+    "expression_latex": "\\tilde O(d\\sqrt{T})",
+    "regime": null
+   },
+   "where": "Related work, Linear bandits"
+  },
+  {
+   "cited_key": "russo2014learning",
+   "cited_title": "Learning to optimize via posterior sampling",
+   "cited_first_author": "Daniel Russo",
+   "cited_year": 2014,
+   "cited_arxiv_id": null,
+   "algorithm_name": "Thompson Sampling",
+   "algorithm_registry_id": "posterior_sampling",
+   "side": "upper",
+   "setting_description": "Bayesian regret of TS in linear bandits",
+   "bound": {
+    "notation": "O_tilde",
+    "expression": "d*sqrt(T)",
+    "expression_latex": "\\tilde O(d\\sqrt{T})",
+    "regime": null
+   },
+   "where": "Related work, Linear bandits"
+  }
+ ],
+ "_run": {
+  "backend": "claude_cli",
+  "models": [
+   "claude-opus-5-5"
+  ],
+  "effort": null,
+  "prompt_sha": "f649544fbd01",
+  "schema_version": "0.8",
+  "ontology_version": "bandits-0.8",
+  "variables_version": "0.4",
+  "algorithm_registry_size": 133,
+  "date": "2026-12-08T12:55:04",
+  "source_chars": 132743,
+  "input_tokens": 112423,
+  "output_tokens": 4495,
+  "cost_usd_equiv": 0.6616759999999999,
+  "quote_retry": {
+   "asked": 0,
+   "fixed": 0
+  },
+  "status": "extracted"
+ }
+}

@@ -1,0 +1,211 @@
+{
+ "schema_version": "0.5",
+ "ontology_version": "bandits-0.5",
+ "paper": {
+  "title": "Client Selection for Generalization in Accelerated Federated Learning: A Multi-Armed Bandit Approach",
+  "arxiv_id": "2303.10373",
+  "arxiv_version": null,
+  "year": 2023,
+  "authors": [
+   "Dan Ben Ami",
+   "Kobi Cohen",
+   "Qing Zhao"
+  ]
+ },
+ "settings": [
+  {
+   "id": "s1",
+   "name_in_paper": "CMAB-based client selection with history-dependent reward",
+   "objective": "cumulative_regret",
+   "feedback": "semi_bandit",
+   "environment": "markovian",
+   "action_space": "combinatorial",
+   "function_class": [],
+   "domain": "not_applicable",
+   "context": "none",
+   "noise": "bounded_01",
+   "learner_knows": [
+    "d",
+    "m"
+   ],
+   "instance_assumptions": [],
+   "extras": [
+    "time_varying_action_sets"
+   ],
+   "action_set": {
+    "shape": "finite",
+    "time_varying": "oblivious_sequence",
+    "access": "explicit",
+    "norm_bound": "not_applicable",
+    "parameter_set": "not_applicable",
+    "loss_set": "not_applicable",
+    "parameter_structure": "not_applicable",
+    "parameter_sharing": "not_applicable"
+   },
+   "corruption": {
+    "adversary": "not_applicable",
+    "budget_measure": "not_applicable",
+    "structure": "not_applicable",
+    "regret_reference": "not_applicable",
+    "model": "not_applicable",
+    "target": "not_applicable"
+   },
+   "feedback_graph": {
+    "observability": "not_applicable",
+    "time_varying": "not_applicable",
+    "knowledge": "not_applicable",
+    "self_loops": "not_applicable",
+    "directedness": "not_applicable",
+    "generation": "not_applicable",
+    "side_observation_quality": "not_applicable"
+   },
+   "noise_detail": {
+    "variance": "unspecified",
+    "moment": "not_applicable"
+   },
+   "combinatorial": {
+    "family": "m_set",
+    "reward": "max_or_bottleneck",
+    "loss_scale": "unspecified",
+    "outcome_dependence": "unspecified",
+    "item_features": "none"
+   },
+   "reward_model": {
+    "kind": "not_applicable",
+    "selection": "not_applicable"
+   },
+   "constraints": {
+    "kind": "not_applicable",
+    "violation": "not_applicable",
+    "known_baseline": "not_applicable",
+    "signal": "not_applicable"
+   },
+   "preference": {
+    "model": "not_applicable",
+    "winner": "not_applicable",
+    "comparison": "not_applicable",
+    "regret_type": "not_applicable"
+   },
+   "partial_monitoring": {
+    "observability": "not_applicable",
+    "structure": "not_applicable"
+   },
+   "delay": {
+    "generation": "not_applicable",
+    "knowledge": "not_applicable",
+    "observability": "not_applicable",
+    "coupling": "not_applicable"
+   },
+   "target_functional": {
+    "kind": "not_applicable"
+   },
+   "privacy": {
+    "model": "not_applicable",
+    "protected": "not_applicable",
+    "type": "not_applicable"
+   },
+   "batched": {
+    "grid": "not_applicable"
+   },
+   "query_cost": {
+    "kind": "not_applicable",
+    "budget_type": "not_applicable"
+   },
+   "market": {
+    "mechanism": "not_applicable",
+    "value_timing": "not_applicable"
+   },
+   "kernel": {
+    "family": "not_applicable"
+   },
+   "parameters": {},
+   "in_scope": true,
+   "out_of_scope_reason": null,
+   "unmapped": [
+    "Client speeds tau_min/tau_{k,t} are i.i.d. per client, but the reward adds a known deterministic generalization term (alpha/m) sum_k g_{k,Theta}(H_t) that depends on the history of past selections (selection counters c_{k,t}/t); environment is thus history/state-dependent rather than plain i.i.d.",
+    "Reward = min over selected clients of speed (bottleneck) plus additive history-dependent generalization bonus",
+    "Learner knows the generalization functions g_{k,Theta} and the hyper-parameter alpha",
+    "Rewards are assumed quantized with smallest difference Delta_min between distinct rewards"
+   ],
+   "definition_quote": "The reward given at the end of iteration $t$ is defined by: r(t) = \\min_{k\\in \\al_t}{\\{\\frac{\\tau_{min}}{\\tau_{k,t}}\\}}+\\frac{\\alpha}{m}\\sum_{k\\in \\al_t}g_{k,\\Theta}(\\Hi_t) ... R(n) = \\mathbb{E}_\\Pi[\\sum_{t=1}^n{ r^*(t)-r(t)}]."
+  }
+ ],
+ "algorithms": [
+  {
+   "id": "a1",
+   "name": "BSFL (Bandit Scheduling for FL)",
+   "registry_id": null,
+   "is_new": true,
+   "techniques": [
+    "optimism"
+   ],
+   "requires_knowledge_of": [
+    "d",
+    "m"
+   ]
+  }
+ ],
+ "results": [
+  {
+   "id": "r1",
+   "setting": "s1",
+   "side": "upper",
+   "algorithm": "a1",
+   "algorithm_class": null,
+   "quantity": "pseudo_regret",
+   "dependence": "instance_dependent",
+   "comparator": "best_action_per_round",
+   "probability": "expectation",
+   "horizon": "anytime",
+   "compute": "exponential",
+   "bound": {
+    "notation": "exact",
+    "expression": "Delta_max*d*(4*(m+1)*log(T)/Delta_q_min**2 + 1 + pi**2/3)",
+    "expression_latex": "\\Delta_{max} \\cdot K \\cdot \\biggl(\\frac{4(m+1)\\ln{n}}{\\Delta_{min}^2}+1+\\frac{\\pi^2}{3}\\biggl)",
+    "regime": null
+   },
+   "symbols": {
+    "Delta_q_min": "smallest difference between two distinct (quantized) rewards (paper's Delta_min)",
+    "Delta_max": "maximum expected reward difference between genie's selection G_t and any selection, over all histories; <= 2 alpha + mu_max - mu_min"
+   },
+   "conditions": [
+    "rewards are quantized with smallest difference Delta_min between distinct rewards",
+    "client speeds tau_min/tau_{k,t} in [0,1] i.i.d. per client"
+   ],
+   "tuning": [
+    "UCB index mu_bar + sqrt((m+1) ln t / c_{k,t})"
+   ],
+   "is_new": true,
+   "source": {
+    "label": "regret",
+    "number": "Theorem 1",
+    "quote": "At each iteration $n$, the regret of BSFL is upper bounded by: \\Delta_{max} \\cdot K \\cdot \\biggl(\\frac{4(m+1)\\ln{n}}{\\Delta_{min}^2}+1+\\frac{\\pi^2}{3}\\biggl)."
+   },
+   "confidence": "medium",
+   "notes": "Paper's K (number of clients/base arms) mapped to d per combinatorial convention; n is T. Comparator is a time-varying genie knowing latency means. Exact argmax over m-subsets is exponential (paper offers ALSA heuristic). Proof appears loose (sum over 2m nested counters claimed bounded by pi^2/3)."
+  }
+ ],
+ "cited_results": [],
+ "_run": {
+  "backend": "claude_cli",
+  "models": [
+   "claude-opus-5-5"
+  ],
+  "effort": null,
+  "prompt_sha": "f649544fbd01",
+  "schema_version": "0.8",
+  "ontology_version": "bandits-0.8",
+  "variables_version": "0.4",
+  "algorithm_registry_size": 133,
+  "date": "2026-12-08T13:18:49",
+  "source_chars": 80754,
+  "input_tokens": 79121,
+  "output_tokens": 3859,
+  "cost_usd_equiv": 0.38254,
+  "quote_retry": {
+   "asked": 0,
+   "fixed": 0
+  },
+  "status": "extracted"
+ }
+}

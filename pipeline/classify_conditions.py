@@ -52,7 +52,7 @@ SCHEMA = {"type": "object", "additionalProperties": False, "required": ["items"]
 
 def main() -> None:
     reclassify = "--all" in sys.argv[1:]
-    model = sys.argv[sys.argv.index("--model") + 1] if "--model" in sys.argv else None
+    model = sys.argv[sys.argv.index("--model") + 1] if "--model" in sys.argv else "opus"
     known = (yaml.safe_load(OUT.read_text()) or {}).get("classes", {}) if OUT.exists() and not reclassify else {}
     conds = sorted({c for r in json.loads((ROOT / "data" / "canonical" / "results.json").read_text())
                     for c in r.get("conditions") or []} - set(known))

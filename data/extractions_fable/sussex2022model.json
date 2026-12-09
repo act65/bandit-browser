@@ -1,0 +1,274 @@
+{
+ "schema_version": "0.5",
+ "ontology_version": "bandits-0.5",
+ "paper": {
+  "title": "Model-based Causal Bayesian Optimization",
+  "arxiv_id": "2211.10257",
+  "arxiv_version": null,
+  "year": 2022,
+  "authors": [
+   "Scott Sussex",
+   "Anastasiia Makarova",
+   "Andreas Krause"
+  ]
+ },
+ "settings": [
+  {
+   "id": "s1",
+   "name_in_paper": "Causal Bayesian optimization with soft interventions (known DAG, unknown RKHS mechanisms)",
+   "objective": "cumulative_regret",
+   "feedback": "bandit",
+   "environment": "stochastic_iid",
+   "action_space": "kernel_rkhs",
+   "function_class": [
+    "lipschitz"
+   ],
+   "domain": "constrained",
+   "context": "none",
+   "noise": "bounded_pm1",
+   "learner_knows": [
+    "kernel",
+    "S",
+    "sigma"
+   ],
+   "instance_assumptions": [],
+   "extras": [
+    "causal",
+    "auxiliary_signals"
+   ],
+   "action_set": {
+    "shape": "arbitrary_compact",
+    "time_varying": "fixed",
+    "access": "explicit",
+    "norm_bound": "unspecified",
+    "parameter_set": "unspecified",
+    "loss_set": "unspecified",
+    "parameter_structure": "unspecified",
+    "parameter_sharing": "unspecified"
+   },
+   "corruption": {
+    "adversary": "not_applicable",
+    "budget_measure": "not_applicable",
+    "structure": "not_applicable",
+    "regret_reference": "not_applicable",
+    "model": "not_applicable",
+    "target": "not_applicable"
+   },
+   "feedback_graph": {
+    "observability": "not_applicable",
+    "time_varying": "not_applicable",
+    "knowledge": "not_applicable",
+    "self_loops": "not_applicable",
+    "directedness": "not_applicable",
+    "generation": "not_applicable",
+    "side_observation_quality": "not_applicable"
+   },
+   "noise_detail": {
+    "variance": "unspecified",
+    "moment": "not_applicable"
+   },
+   "combinatorial": {
+    "family": "not_applicable",
+    "reward": "not_applicable",
+    "loss_scale": "not_applicable",
+    "outcome_dependence": "not_applicable",
+    "item_features": "not_applicable"
+   },
+   "reward_model": {
+    "kind": "not_applicable",
+    "selection": "not_applicable"
+   },
+   "constraints": {
+    "kind": "not_applicable",
+    "violation": "not_applicable",
+    "known_baseline": "not_applicable",
+    "signal": "not_applicable"
+   },
+   "preference": {
+    "model": "not_applicable",
+    "winner": "not_applicable",
+    "comparison": "not_applicable",
+    "regret_type": "not_applicable"
+   },
+   "partial_monitoring": {
+    "observability": "not_applicable",
+    "structure": "not_applicable"
+   },
+   "delay": {
+    "generation": "not_applicable",
+    "knowledge": "not_applicable",
+    "observability": "not_applicable",
+    "coupling": "not_applicable"
+   },
+   "target_functional": {
+    "kind": "not_applicable"
+   },
+   "privacy": {
+    "model": "not_applicable",
+    "protected": "not_applicable",
+    "type": "not_applicable"
+   },
+   "batched": {
+    "grid": "not_applicable"
+   },
+   "query_cost": {
+    "kind": "not_applicable",
+    "budget_type": "not_applicable"
+   },
+   "market": {
+    "mechanism": "not_applicable",
+    "value_timing": "not_applicable"
+   },
+   "kernel": {
+    "family": "general"
+   },
+   "parameters": {},
+   "in_scope": true,
+   "out_of_scope_reason": null,
+   "unmapped": [
+    "The reward is the leaf node of a structural causal model with known DAG; each node's mechanism f_i (taking parents and a soft-intervention action a_i as input) is an unknown function in its own RKHS with bounded norm, so the expected reward is a noisy composition of RKHS functions rather than a single RKHS function of the action.",
+    "All intermediate SCM node values are observed after each action, in addition to the reward.",
+    "Independent zero-mean noise is added at every node (bounded in [-1,1]^d), and the learner knows the noise distribution.",
+    "The learner knows the causal DAG.",
+    "The action space may carry cardinality constraints on how many nodes are intervened on."
+   ],
+   "definition_quote": "We consider the problem of an agent sequentially interacting with an SCM, with known DAG $\\G$ and a fixed but unknown set of functions $\\fs = \\{\\fofi\\}_{i=1}^m$ with $\\fofi: \\calZ_i \\times \\A_i \\rightarrow \\calX_i$. At round $t$ we select actions $\\at = \\{\\ait\\}_{i=0}^m$ and obtain observations $\\st = \\{\\sit\\}_{i=0}^m$ ... $\\sit = \\fofi(\\zit, \\ait) + \\snoise_{i, t}$ ... $R_T = \\sum_{t=1}^T [\\E{y | \\bm a ^*} - \\E{y | \\at}]$"
+  }
+ ],
+ "algorithms": [
+  {
+   "id": "a1",
+   "name": "MCBO (Model-based Causal BO)",
+   "registry_id": null,
+   "is_new": true,
+   "techniques": [
+    "optimism"
+   ],
+   "requires_knowledge_of": [
+    "kernel",
+    "causal DAG",
+    "noise distribution",
+    "beta_t (confidence width, depends on RKHS norm bound and noise level)"
+   ]
+  }
+ ],
+ "results": [
+  {
+   "id": "r1",
+   "setting": "s1",
+   "side": "upper",
+   "algorithm": "a1",
+   "algorithm_class": null,
+   "quantity": "high_probability_regret",
+   "dependence": "worst_case",
+   "probability": "high_probability",
+   "comparator": "best_fixed_action",
+   "horizon": "anytime",
+   "compute": "not_stated",
+   "bound": {
+    "notation": "O",
+    "expression": "L_f**N_depth * L_sigma**N_depth * beta_T**N_depth * K_pa**N_depth * m_nodes * sqrt(T*gamma_T)",
+    "expression_latex": "\\mathcal{O}\\left(L_{f}^{N} L_\\sigma^{N} \\beta_{T}^{N} K^{N} m\\sqrt{ T \\, \\gamma_T }\\right)",
+    "regime": null
+   },
+   "symbols": {
+    "L_f": "Lipschitz constant of the true mechanisms f_i (Assumption 1)",
+    "L_sigma": "Lipschitz constant of the posterior standard deviation functions sigma_{i,t} (Assumption 2)",
+    "beta_T": "confidence-width parameter at time T making the GP models calibrated (Assumption 3)",
+    "K_pa": "maximum number of parents of any node in the DAG (paper's K)",
+    "N_depth": "maximum number of edges on a path from any node to the reward node (paper's N)",
+    "m_nodes": "number of non-reward nodes / GP models in the SCM (paper's m)"
+   },
+   "conditions": [
+    "Assumption 1: all f_i are L_f-Lipschitz",
+    "Assumption 2: posterior means and standard deviations mu_{i,t}, sigma_{i,t} are L_mu-, L_sigma-Lipschitz",
+    "Assumption 3: all statistical models are calibrated with probability at least 1-delta",
+    "soft intervention model (analysis does not apply to hard interventions)",
+    "kernels bounded: k_i(s,s') <= 1",
+    "gamma_T = max_i gamma_{i,T} is the maximum over nodes of the maximum information gain"
+   ],
+   "tuning": [
+    "beta_t chosen so that the confidence bounds are valid (calibrated model)",
+    "access to an oracle that globally maximises the acquisition function"
+   ],
+   "is_new": true,
+   "source": {
+    "label": "theorem",
+    "number": "Theorem 1",
+    "quote": "Consider the optimization problem in \\cref{eq:problem_statement} with SCM satisfying \\cref{as:f_lipschitz,as:well_calibrated_model,as:model_lipschitz} where $\\G$ is known  but $\\fs$ is unknown. Then for all $T \\geq 1$, with probability at least $1-\\delta$, the cumulative regret of \\cref{alg:model-based-cbo} is bounded by $$ R_T \\leq \\Or{L_{f}^{\\d} L_\\sigma^{\\d} \\beta_{T}^{\\d} K^{\\d} m\\sqrt{ T  \\, \\gamma_T }  }\\,. $$"
+   },
+   "confidence": "medium",
+   "notes": "The exponent macro \\d is taken to be N (graph depth), consistent with the appendix theorem and the discussion ('beta^N'). Paper's K, N, m are renamed because they clash with canonical symbols. Regret is defined through expected rewards (pseudo-regret) but the bound holds with probability 1-delta. beta_T may itself grow with T (O~(B + sigma sqrt(gamma_T)/d)). The theorem number is taken from the appendix heading 'Proof of Theorem 1'."
+  },
+  {
+   "id": "r2",
+   "setting": "s1",
+   "side": "upper",
+   "algorithm": "a1",
+   "algorithm_class": null,
+   "quantity": "high_probability_regret",
+   "dependence": "worst_case",
+   "probability": "high_probability",
+   "comparator": "best_fixed_action",
+   "horizon": "anytime",
+   "compute": "not_stated",
+   "bound": {
+    "notation": "O",
+    "expression": "L_f**N_depth * L_sigma**N_depth * beta_T**N_depth * K_pa**N_depth * sqrt(T*m_nodes*Gamma_T)",
+    "expression_latex": "\\mathcal{O}\\left(L_{f}^N L_\\sigma^{N} \\beta_{T}^{N} K^{N} \\sqrt{ T m \\, \\Gamma_T }\\right)",
+    "regime": null
+   },
+   "symbols": {
+    "L_f": "Lipschitz constant of the true mechanisms f_i",
+    "L_sigma": "Lipschitz constant of the model's standard deviation functions",
+    "beta_T": "confidence-width parameter at time T (calibration)",
+    "K_pa": "maximum number of parents of any node in the DAG (paper's K)",
+    "N_depth": "maximum number of edges on a path from any node to the reward node (paper's N)",
+    "m_nodes": "number of non-reward nodes in the SCM (paper's m)",
+    "Gamma_T": "model complexity: max over input sequences of sum_t sum_i ||sigma_{i,t-1}(z_{i,t}, a_{i,t})||^2"
+   },
+   "conditions": [
+    "Assumption 1: all f_i are L_f-Lipschitz",
+    "Assumption 2: mu_{i,t}, sigma_{i,t} are Lipschitz continuous",
+    "Assumption 3: calibrated model with probability at least 1-delta",
+    "soft intervention model",
+    "holds for any calibrated model (mu, sigma), not only GPs"
+   ],
+   "tuning": [
+    "beta_t chosen so that the model is calibrated",
+    "access to an oracle that globally maximises the acquisition function"
+   ],
+   "is_new": true,
+   "source": {
+    "label": "thm:exploration:regret:general_regret_bound",
+    "number": "Theorem (thm:exploration:regret:general_regret_bound)",
+    "quote": "Consider the optimization problem in \\cref{eq:problem_statement} with SCM satisfying \\cref{as:f_lipschitz,as:well_calibrated_model,as:model_lipschitz} where $\\G$ is known but $\\fs$ is unknown.  Then, for all $T \\geq 1$, with probability at least $1-\\delta$, the regret of \\cref{alg:model-based-cbo} is bounded by $$ R_T \\leq \\Or{L_{f}^N L_\\sigma^{\\d} \\beta_{T}^{\\d} K^{\\d} \\sqrt{ T m  \\, \\modcom_T }  }. $$"
+   },
+   "confidence": "medium",
+   "notes": "Appendix version of the regret bound in terms of the general model complexity Gamma_T. Lemma 6 (label lem:exploration:regret:bound_cumulative_regret_by_worst_case_uncertainty) gives the explicit-constant form R_T^2 <= T L_{Y,T}^2 K^{2N} m Gamma_T with L_{Y,T} = 2 beta_T (1 + L_f + 2 beta_T L_sigma)^N; it is not recorded separately."
+  }
+ ],
+ "cited_results": [],
+ "_run": {
+  "backend": "claude_cli",
+  "models": [
+   "claude-fable-5-2"
+  ],
+  "effort": null,
+  "prompt_sha": "f649544fbd01",
+  "schema_version": "0.8",
+  "ontology_version": "bandits-0.8",
+  "variables_version": "0.4",
+  "algorithm_registry_size": 133,
+  "date": "2026-12-08T10:51:16",
+  "source_chars": 104427,
+  "input_tokens": 92972,
+  "output_tokens": 5531,
+  "cost_usd_equiv": 1.045176,
+  "quote_retry": {
+   "asked": 0,
+   "fixed": 0
+  },
+  "status": "extracted"
+ }
+}

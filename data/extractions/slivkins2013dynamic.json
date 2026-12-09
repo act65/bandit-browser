@@ -1,0 +1,295 @@
+{
+ "schema_version": "0.5",
+ "ontology_version": "bandits-0.5",
+ "paper": {
+  "title": "Dynamic Ad Allocation: Bandits with Budgets",
+  "arxiv_id": "1306.0155",
+  "arxiv_version": null,
+  "year": 2013,
+  "authors": [
+   "Aleksandrs Slivkins"
+  ]
+ },
+ "settings": [
+  {
+   "id": "s1",
+   "name_in_paper": "BudgetedAdsMAB",
+   "objective": "cumulative_regret",
+   "feedback": "bandit",
+   "environment": "stochastic_iid",
+   "action_space": "finite_K",
+   "function_class": [],
+   "domain": "not_applicable",
+   "context": "none",
+   "noise": "bernoulli",
+   "learner_knows": [
+    "T",
+    "K"
+   ],
+   "instance_assumptions": [],
+   "extras": [
+    "knapsack_constraints"
+   ],
+   "action_set": {
+    "shape": "not_applicable",
+    "time_varying": "not_applicable",
+    "access": "not_applicable",
+    "norm_bound": "not_applicable",
+    "parameter_set": "not_applicable",
+    "loss_set": "not_applicable",
+    "parameter_structure": "not_applicable",
+    "parameter_sharing": "not_applicable"
+   },
+   "corruption": {
+    "adversary": "not_applicable",
+    "budget_measure": "not_applicable",
+    "structure": "not_applicable",
+    "regret_reference": "not_applicable",
+    "model": "not_applicable",
+    "target": "not_applicable"
+   },
+   "feedback_graph": {
+    "observability": "not_applicable",
+    "time_varying": "not_applicable",
+    "knowledge": "not_applicable",
+    "self_loops": "not_applicable",
+    "directedness": "not_applicable",
+    "generation": "not_applicable",
+    "side_observation_quality": "not_applicable"
+   },
+   "noise_detail": {
+    "variance": "unspecified",
+    "moment": "not_applicable"
+   },
+   "combinatorial": {
+    "family": "not_applicable",
+    "reward": "not_applicable",
+    "loss_scale": "not_applicable",
+    "outcome_dependence": "not_applicable",
+    "item_features": "not_applicable"
+   },
+   "reward_model": {
+    "kind": "not_applicable",
+    "selection": "not_applicable"
+   },
+   "constraints": {
+    "kind": "hard_budget",
+    "violation": "never",
+    "known_baseline": "not_applicable",
+    "signal": "observed_noisy"
+   },
+   "preference": {
+    "model": "not_applicable",
+    "winner": "not_applicable",
+    "comparison": "not_applicable",
+    "regret_type": "not_applicable"
+   },
+   "partial_monitoring": {
+    "observability": "not_applicable",
+    "structure": "not_applicable"
+   },
+   "delay": {
+    "generation": "not_applicable",
+    "knowledge": "not_applicable",
+    "observability": "not_applicable",
+    "coupling": "not_applicable"
+   },
+   "target_functional": {
+    "kind": "not_applicable"
+   },
+   "privacy": {
+    "model": "not_applicable",
+    "protected": "not_applicable",
+    "type": "not_applicable"
+   },
+   "batched": {
+    "grid": "not_applicable"
+   },
+   "query_cost": {
+    "kind": "not_applicable",
+    "budget_type": "not_applicable"
+   },
+   "market": {
+    "mechanism": "not_applicable",
+    "value_timing": "not_applicable"
+   },
+   "kernel": {
+    "family": "not_applicable"
+   },
+   "parameters": {},
+   "in_scope": true,
+   "out_of_scope_reason": null,
+   "unmapped": [
+    "Each arm i has a known payment-per-click b_i and a per-arm budget B_i; reward of arm i is b_i times a Bernoulli(mu_i) click; arm becomes unavailable once its remaining budget drops below b_i",
+    "The learner knows the payments-per-click b_i (budgets need not be input; availability is given by an oracle)",
+    "Regret is measured against the omniscient greedy benchmark (play arms in decreasing order of b_i*mu_i until exhausted)"
+   ],
+   "definition_quote": "There are $k$ advertisers (arms)... Each ad $i$ is characterized by ... CTR $\\mu_i\\in[0,1]$, payment-per-click $b_i$ and budget $B_i$. The payments-per-click and the budgets are revealed to the algorithm, but the CTRs are not. ... If ad $i$ is clicked, the corresponding advertiser is charged $b_i$, and her remaining budget is decreased by this amount. An arm is available ... only if its remaining budget is above $b_i$. There is a time horizon $T$."
+  }
+ ],
+ "algorithms": [
+  {
+   "id": "a1",
+   "name": "BudgetedUCB",
+   "registry_id": null,
+   "is_new": true,
+   "techniques": [
+    "optimism"
+   ],
+   "requires_knowledge_of": [
+    "T",
+    "b_i (payments-per-click)",
+    "arm availability oracle"
+   ]
+  }
+ ],
+ "results": [
+  {
+   "id": "r1",
+   "setting": "s1",
+   "side": "upper",
+   "algorithm": "a1",
+   "algorithm_class": null,
+   "quantity": "pseudo_regret",
+   "dependence": "instance_dependent",
+   "comparator": "best_policy",
+   "probability": "expectation",
+   "horizon": "known",
+   "compute": "polynomial",
+   "bound": {
+    "notation": "O",
+    "expression": "eps_alg*T + log(T)*Q_B",
+    "expression_latex": "\\eps T + O(\\log T)\\; \\E\\left[ \\max_{i\\in \\{\\kB,\\,\\kB+1\\}}\\; \\sum_{j=i+1}^k\\; \\frac{b_j^2}{\\max(\\eps,w_i-w_j)}\\right]",
+    "regime": "for each eps > 0"
+   },
+   "symbols": {
+    "Q_B": "E over i_B of max_{i in {i_B, i_B+1}} sum_{j=i+1}^K b_j^2 / max(eps_alg, w_i - w_j)",
+    "b_j": "payment-per-click of arm j",
+    "w_i": "b_i*mu_i, expected value of one impression of arm i (arms sorted decreasingly)",
+    "i_B": "last arm whose budget is exhausted by the greedy benchmark (0 if none); random"
+   },
+   "conditions": [],
+   "tuning": [
+    "confidence radius C*sqrt(log T/(1+n_i(t))) with C a sufficiently large constant (C=10 suffices)"
+   ],
+   "is_new": true,
+   "source": {
+    "label": "thm:main",
+    "number": "Theorem 1.1",
+    "quote": "Consider \\problem. For each $\\eps>0$ it holds that \\regret(\\myUCB) \\leq \\eps T + O(\\log T)\\; \\E\\left[ \\max_{i\\in \\{\\kB,\\,\\kB+1\\}}\\; \\sum_{j=i+1}^k\\; \\frac{b_j^2}{\\max(\\eps,w_i-w_j)}\\right], where the expectation is over the randomness in $\\kB$."
+   },
+   "confidence": "medium",
+   "notes": "Only the second term carries the O(). Regret is greedy regret: expected reward of the omniscient greedy benchmark minus the algorithm's expected reward, equal to E[(m-n)·w] (means-based), so recorded as pseudo_regret vs best_policy."
+  },
+  {
+   "id": "r2",
+   "setting": "s1",
+   "side": "upper",
+   "algorithm": "a1",
+   "algorithm_class": null,
+   "quantity": "pseudo_regret",
+   "dependence": "worst_case",
+   "comparator": "best_policy",
+   "probability": "expectation",
+   "horizon": "known",
+   "compute": "polynomial",
+   "bound": {
+    "notation": "O",
+    "expression": "v*sqrt(K*T*log(T))",
+    "expression_latex": "O(v\\, \\sqrt{kT\\log T})",
+    "regime": null
+   },
+   "symbols": {
+    "v": "sqrt((1/K) sum_j b_j^2), root-mean-square payment-per-click"
+   },
+   "conditions": [],
+   "tuning": [],
+   "is_new": true,
+   "source": {
+    "label": "cor:main",
+    "number": "Corollary 1.2",
+    "quote": "Consider \\problem. Denote\n    $v^2 = \\tfrac{1}{k}  \\sum_{j=1}^k b_j^2$.\n\\begin{itemize}\n\\item[(a)] $ \\regret(\\myUCB) \\leq  O(v\\, \\sqrt{kT\\log T})$.\n\n\\item[(b)]\n$\\regret(\\myUCB) \\leq\n    O\\left( \\tfrac{k}{\\delta}\\, v^2\\, \\log T \\right)$\nfor any $\\delta>0$ such that\n   $ \\Pr[ \\Delta(\\kB) \\geq \\delta] \\geq 1- (v/T)^2 $.\n\\end{itemize}"
+   },
+   "confidence": "high",
+   "notes": "Obtained from Theorem 1.1 with eps = sqrt(log T/(kT)). Independent of budgets."
+  },
+  {
+   "id": "r3",
+   "setting": "s1",
+   "side": "upper",
+   "algorithm": "a1",
+   "algorithm_class": null,
+   "quantity": "pseudo_regret",
+   "dependence": "instance_dependent",
+   "comparator": "best_policy",
+   "probability": "expectation",
+   "horizon": "known",
+   "compute": "polynomial",
+   "bound": {
+    "notation": "O",
+    "expression": "K*v**2*log(T)/delta_g",
+    "expression_latex": "O\\left( \\tfrac{k}{\\delta}\\, v^2\\, \\log T \\right)",
+    "regime": "for any delta_g > 0 with Pr[Delta(i_B) >= delta_g] >= 1 - (v/T)^2"
+   },
+   "symbols": {
+    "v": "sqrt((1/K) sum_j b_j^2)",
+    "delta_g": "lower bound on the gap Delta(i_B) = w_{i_B} - w_{i_B+1} holding with probability >= 1-(v/T)^2"
+   },
+   "conditions": [
+    "Pr[Delta(i_B) >= delta_g] >= 1 - (v/T)^2, where Delta(i) = w_i - w_{i+1} and i_B is the last arm exhausted by the greedy benchmark"
+   ],
+   "tuning": [],
+   "is_new": true,
+   "source": {
+    "label": "cor:main",
+    "number": "Corollary 1.2",
+    "quote": "(b) $\\regret(\\myUCB) \\leq O\\left( \\tfrac{k}{\\delta}\\, v^2\\, \\log T \\right)$ for any $\\delta>0$ such that $ \\Pr[ \\Delta(\\kB) \\geq \\delta] \\geq 1- (v/T)^2 $."
+   },
+   "confidence": "high",
+   "notes": "Paper's delta is a gap, not a failure probability; renamed delta_g. Obtained with eps = k v^2/T^2."
+  }
+ ],
+ "cited_results": [
+  {
+   "cited_key": "BwK-full",
+   "cited_title": "Bandits with knapsacks",
+   "cited_first_author": "A. Badanidiyuru",
+   "cited_year": 2013,
+   "cited_arxiv_id": null,
+   "algorithm_name": null,
+   "algorithm_registry_id": null,
+   "side": "upper",
+   "setting_description": "BudgetedAdsMAB (as special case of bandits with knapsacks), B the smallest budget",
+   "bound": {
+    "notation": "O",
+    "expression": "sqrt(K*T)*(1 + sqrt(T/B))",
+    "expression_latex": "O(\\sqrt{kT}\\;(1+\\sqrt{T/B}))",
+    "regime": null
+   },
+   "where": "Section 4 (Related work)"
+  }
+ ],
+ "_run": {
+  "backend": "claude_cli",
+  "models": [
+   "claude-opus-5-5"
+  ],
+  "effort": null,
+  "prompt_sha": "f649544fbd01",
+  "schema_version": "0.8",
+  "ontology_version": "bandits-0.8",
+  "variables_version": "0.4",
+  "algorithm_registry_size": 133,
+  "date": "2026-12-08T13:23:47",
+  "source_chars": 35684,
+  "input_tokens": 59334,
+  "output_tokens": 4466,
+  "cost_usd_equiv": 0.236384,
+  "quote_retry": {
+   "asked": 1,
+   "fixed": 1,
+   "cost_usd_equiv": 0.1450524
+  },
+  "status": "extracted"
+ }
+}

@@ -234,7 +234,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", nargs="*", help="manifest paper ids")
     ap.add_argument("--workers", type=int, default=3)
-    ap.add_argument("--model", default=None)
+    ap.add_argument("--model", default="opus", help="pinned: the CLI default model changes between releases")
     ap.add_argument("--effort", default=None)
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--fix-quotes", action="store_true", help="only re-ask rejected quotes of existing extractions")

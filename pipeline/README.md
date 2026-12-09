@@ -34,9 +34,18 @@ uv run python pipeline/review_algorithms.py # registry vs extraction evidence ->
 uv run python pipeline/audit_taxonomy.py   # kinds of setting error in the audits -> data/reports/audit-taxonomy.md
 uv run python pipeline/ablate.py           # comparison re-derived with each rule off (ATLAS_ABLATE) -> data/reports/ablations.md
 uv run python pipeline/saturation.py       # comparison re-derived on growing subsets of the corpus -> data/reports/saturation.md
+uv run python pipeline/model_compare.py    # Opus vs Fable extractions of the same 260 papers -> data/reports/model-compare.md
 uv run python site/build.py && uv run python site/serve.py   # local preview (needs range requests)
 uv run pytest tests -q                      # order / inference / comparison tests + checks on the committed data
 ```
+
+**Adding an extraction batch** (`select_subset.py --name N`, then append `corpus/batch-N.yaml` to the manifest with
+`batch: N`): `fetch.py`, `fetch_pdf.py`, `preprocess.py`, `extract.py`, `extract.py --fix-quotes`, `validate.py`,
+`classify_scope.py`, `fill_fields.py`, then `derive.py` **before** `classify_conditions.py` and `classify_symbols.py`
+(both read `data/canonical/results.json`, so they see a new batch only after a derive), then `derive.py` again. Then
+the conflict review (`data/reports/conflicts.md` -> `data/corrections.yaml`), `audit.py --batch N`,
+`audit_taxonomy.py`, `crosscheck.py`, `review_unmapped.py`. Papers whose arXiv e-print 404s are usually withdrawn
+(check the listing; mark `withdrawn:` in the manifest).
 
 Tests (`tests/`) build settings by hand on the real ontology, at fixtures where a known past bug changes
 the answer; each of 16 injected bugs (reversed order rules, unmapped symbols, dropped rate exclusions, ...)

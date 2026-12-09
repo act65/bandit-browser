@@ -1,0 +1,277 @@
+{
+ "schema_version": "0.5",
+ "ontology_version": "bandits-0.5",
+ "paper": {
+  "title": "Online Learning for Active Cache Synchronization",
+  "arxiv_id": "2002.12014",
+  "arxiv_version": null,
+  "year": 2020,
+  "authors": [
+   "Andrey Kolobov",
+   "Sébastien Bubeck",
+   "Julian Zimmert"
+  ]
+ },
+ "settings": [
+  {
+   "id": "s1",
+   "name_in_paper": "Synchronization bandits (adversarial generalization, rounds of length 1/r_min)",
+   "objective": "cumulative_regret",
+   "feedback": "bandit",
+   "environment": "adversarial_oblivious",
+   "action_space": "convex_body",
+   "function_class": [
+    "convex",
+    "monotone"
+   ],
+   "domain": "constrained",
+   "context": "none",
+   "noise": "bounded_01",
+   "learner_knows": [
+    "T",
+    "K",
+    "B"
+   ],
+   "instance_assumptions": [],
+   "extras": [],
+   "action_set": {
+    "shape": "polytope",
+    "time_varying": "fixed",
+    "access": "explicit",
+    "norm_bound": "not_applicable",
+    "parameter_set": "not_applicable",
+    "loss_set": "not_applicable",
+    "parameter_structure": "not_applicable",
+    "parameter_sharing": "not_applicable"
+   },
+   "corruption": {
+    "adversary": "not_applicable",
+    "budget_measure": "not_applicable",
+    "structure": "not_applicable",
+    "regret_reference": "not_applicable",
+    "model": "not_applicable",
+    "target": "not_applicable"
+   },
+   "feedback_graph": {
+    "observability": "not_applicable",
+    "time_varying": "not_applicable",
+    "knowledge": "not_applicable",
+    "self_loops": "not_applicable",
+    "directedness": "not_applicable",
+    "generation": "not_applicable",
+    "side_observation_quality": "not_applicable"
+   },
+   "noise_detail": {
+    "variance": "not_applicable",
+    "moment": "not_applicable"
+   },
+   "combinatorial": {
+    "family": "not_applicable",
+    "reward": "not_applicable",
+    "loss_scale": "not_applicable",
+    "outcome_dependence": "not_applicable",
+    "item_features": "not_applicable"
+   },
+   "reward_model": {
+    "kind": "not_applicable",
+    "selection": "not_applicable"
+   },
+   "constraints": {
+    "kind": "not_applicable",
+    "violation": "not_applicable",
+    "known_baseline": "not_applicable",
+    "signal": "not_applicable"
+   },
+   "preference": {
+    "model": "not_applicable",
+    "winner": "not_applicable",
+    "comparison": "not_applicable",
+    "regret_type": "not_applicable"
+   },
+   "partial_monitoring": {
+    "observability": "not_applicable",
+    "structure": "not_applicable"
+   },
+   "delay": {
+    "generation": "not_applicable",
+    "knowledge": "not_applicable",
+    "observability": "not_applicable",
+    "coupling": "not_applicable"
+   },
+   "target_functional": {
+    "kind": "not_applicable"
+   },
+   "privacy": {
+    "model": "not_applicable",
+    "protected": "not_applicable",
+    "type": "not_applicable"
+   },
+   "batched": {
+    "grid": "not_applicable"
+   },
+   "query_cost": {
+    "kind": "not_applicable",
+    "budget_type": "not_applicable"
+   },
+   "market": {
+    "mechanism": "not_applicable",
+    "value_timing": "not_applicable"
+   },
+   "kernel": {
+    "family": "not_applicable"
+   },
+   "parameters": {},
+   "in_scope": true,
+   "out_of_scope_reason": null,
+   "unmapped": [
+    "Continuous-time model: all K arms generate costs at all times; agent observes an arm's instantaneous cost only when it plays the arm (sync mode resets the arm's state, probe mode does not)",
+    "Action is a vector of sync play rates r in [r_min, r_max]^K with ||r||_1 = B; per-round loss J^T(r) = (1/K) sum_k r_k Cbar_k^T(1/r_k), convex and decreasing",
+    "Feedback is only instantaneous cost samples, from which unbiased gradient estimates are built (not function values)",
+    "Instantaneous costs supported in [0, U]; costs nondecreasing in time since last sync (Assumption 3)",
+    "The learner knows U, r_min, r_max",
+    "Arms are assumed reset for free at the start of each round"
+   ],
+   "definition_quote": "Synchronization bandits are a continuous-time MAB model with K arms ... every arm k incurs a stochastically generated cost at every time instant t, whether the arm is played or not ... the agent observes a cost at time t if and only if the agent plays arm k at that time. ... The cost distributions and derived functions at round T ... can be chosen by an oblivious adversary ahead of time."
+  }
+ ],
+ "algorithms": [
+  {
+   "id": "a1",
+   "name": "MirrorSync",
+   "registry_id": null,
+   "is_new": true,
+   "techniques": [
+    "ftrl_or_mirror_descent",
+    "other"
+   ],
+   "requires_knowledge_of": [
+    "T",
+    "K",
+    "B",
+    "U",
+    "r_min",
+    "r_max"
+   ]
+  },
+  {
+   "id": "a2",
+   "name": "AsyncMirrorSync",
+   "registry_id": null,
+   "is_new": true,
+   "techniques": [
+    "ftrl_or_mirror_descent",
+    "other"
+   ],
+   "requires_knowledge_of": [
+    "K",
+    "B",
+    "r_min",
+    "r_max"
+   ]
+  }
+ ],
+ "results": [
+  {
+   "id": "r1",
+   "setting": "s1",
+   "side": "upper",
+   "algorithm": "a1",
+   "algorithm_class": null,
+   "quantity": "pseudo_regret",
+   "dependence": "worst_case",
+   "comparator": "best_fixed_action",
+   "probability": "expectation",
+   "horizon": "known",
+   "compute": "polynomial",
+   "bound": {
+    "notation": "exact",
+    "expression": "K/eta*log(B/(r_min*K)) + eta*U**2/(eps_alg*K)*T",
+    "expression_latex": "\\frac{K}{\\eta}\\log\\left(\\frac{B}{r_{min}K}\\right)+ \\eta\\frac{U^2}{\\varepsilon K}\\mathcal{T}_{max}",
+    "regime": null
+   },
+   "symbols": {
+    "U": "upper bound on instantaneous costs",
+    "r_min": "minimum allowed sync play rate",
+    "eps_alg": "exploration (probe) probability epsilon"
+   },
+   "conditions": [
+    "sequence of convex functions J^T chosen by an oblivious adversary",
+    "comparator is the best fixed rate vector in K_eps (exploration-restricted set), i.e. in-policy regret"
+   ],
+   "tuning": [
+    "0 < eta < K*eps/(2U)",
+    "log-barrier mirror descent"
+   ],
+   "is_new": true,
+   "source": {
+    "label": "thm:in-policy regret",
+    "number": "Theorem 5.1",
+    "quote": "For any sequence of convex functions $(J^{\\mathcal{T}})_{\\mathcal{T}=1}^{\\mathcal{T}_{max}}$ and learning rate $0<\\eta<\\frac{K\\varepsilon}{2U}$, the in-policy regret of \\algo\\ is bounded by $\\Reg(\\bm{r}^*_\\varepsilon) \\leq \\frac{K}{\\eta}\\log\\left(\\frac{B}{r_{min}K}\\right)+ \\eta\\frac{U^2}{\\varepsilon K}\\mathcal{T}_{max}$."
+   },
+   "confidence": "medium",
+   "notes": "T = number of rounds T_max (each of wall-clock length 1/r_min). Regret against r*_eps in K_eps, not the full constraint set. B is the bandwidth (total rate budget)."
+  },
+  {
+   "id": "r2",
+   "setting": "s1",
+   "side": "upper",
+   "algorithm": "a1",
+   "algorithm_class": null,
+   "quantity": "pseudo_regret",
+   "dependence": "worst_case",
+   "comparator": "best_fixed_action",
+   "probability": "expectation",
+   "horizon": "known",
+   "compute": "polynomial",
+   "bound": {
+    "notation": "exact",
+    "expression": "3*U*T**(2/3)*log(B/(r_min*K))**(1/3)",
+    "expression_latex": "3U\\mathcal{T}_{max}^\\frac{2}{3}\\log^\\frac{1}{3}\\left(\\tfrac{B}{r_{min}K}\\right)",
+    "regime": "T > 8*log(B/(r_min*K))"
+   },
+   "symbols": {
+    "U": "upper bound on instantaneous costs",
+    "r_min": "minimum allowed sync play rate"
+   },
+   "conditions": [
+    "oblivious adversarial sequence of convex cost functions",
+    "T_max > 8 log(B/(r_min K))"
+   ],
+   "tuning": [
+    "eta = (K/U) sqrt(log(B/(r_min K)) eps / T_max)",
+    "eps = T_max^(-1/3) log^(1/3)(B/(r_min K))"
+   ],
+   "is_new": true,
+   "source": {
+    "label": "cor:t23",
+    "number": "Corollary 1",
+    "quote": "The regret of \\algo\\ with $\\eta = \\frac{K}{U}\\sqrt{\\log\\left(\\frac{B}{r_{min}K}\\right)\\frac{\\varepsilon}{\\mathcal{T}_{max}}}$ and $\\varepsilon = \\mathcal{T}_{max}^{-\\frac{1}{3}}\\log^\\frac{1}{3}\\left(\\frac{B}{r_{min}K}\\right)$ is bounded for any $\\mathcal{T}_{max}>8\\log\\left(\\frac{B}{r_{min}K}\\right)$ by $\\Reg \\leq 3U\\mathcal{T}_{max}^\\frac{2}{3}\\log^\\frac{1}{3}\\left(\\tfrac{B}{r_{min}K}\\right)$"
+   },
+   "confidence": "medium",
+   "notes": "Regret over rounds (T = T_max), against best rate vector in K_0 (full budget). Combines Theorem 5.1 with Lemma 3 (exploration gap <= 2 eps U T_max). Quantity: expectation of J^T(r^T) minus J^T(r*), recorded as pseudo_regret."
+  }
+ ],
+ "cited_results": [],
+ "_run": {
+  "backend": "claude_cli",
+  "models": [
+   "claude-opus-5-5"
+  ],
+  "effort": null,
+  "prompt_sha": "f649544fbd01",
+  "schema_version": "0.8",
+  "ontology_version": "bandits-0.8",
+  "variables_version": "0.4",
+  "algorithm_registry_size": 133,
+  "date": "2026-12-08T12:47:28",
+  "source_chars": 209850,
+  "input_tokens": 153021,
+  "output_tokens": 4158,
+  "cost_usd_equiv": 0.97972,
+  "quote_retry": {
+   "asked": 0,
+   "fixed": 0
+  },
+  "status": "extracted"
+ }
+}

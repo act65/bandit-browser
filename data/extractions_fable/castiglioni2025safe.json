@@ -1,0 +1,977 @@
+{
+ "schema_version": "0.5",
+ "ontology_version": "bandits-0.5",
+ "paper": {
+  "title": "Safe Online Bid Optimization with Return on Investment and Budget Constraints",
+  "arxiv_id": "2201.07139",
+  "arxiv_version": null,
+  "year": 2025,
+  "authors": [
+   "Matteo Castiglioni",
+   "Alessandro Nuara",
+   "Giulia Romano",
+   "Giorgio Spadaro",
+   "Francesco Trovò",
+   "Nicola Gatti"
+  ]
+ },
+ "settings": [
+  {
+   "id": "s1",
+   "name_in_paper": "Online bid optimization with ROI and budget constraints (GCB: constraint violations allowed)",
+   "objective": "cumulative_regret",
+   "feedback": "semi_bandit",
+   "environment": "stochastic_iid",
+   "action_space": "combinatorial",
+   "function_class": [],
+   "domain": "not_applicable",
+   "context": "none",
+   "noise": "gaussian_known_variance",
+   "learner_knows": [
+    "T",
+    "sigma_std",
+    "kernel",
+    "prior"
+   ],
+   "instance_assumptions": [
+    "bayesian_prior"
+   ],
+   "extras": [
+    "safety_constraints"
+   ],
+   "action_set": {
+    "shape": "finite",
+    "time_varying": "fixed",
+    "access": "explicit",
+    "norm_bound": "not_applicable",
+    "parameter_set": "not_applicable",
+    "loss_set": "not_applicable",
+    "parameter_structure": "not_applicable",
+    "parameter_sharing": "not_applicable"
+   },
+   "corruption": {
+    "adversary": "not_applicable",
+    "budget_measure": "not_applicable",
+    "structure": "not_applicable",
+    "regret_reference": "not_applicable",
+    "model": "not_applicable",
+    "target": "not_applicable"
+   },
+   "feedback_graph": {
+    "observability": "not_applicable",
+    "time_varying": "not_applicable",
+    "knowledge": "not_applicable",
+    "self_loops": "not_applicable",
+    "directedness": "not_applicable",
+    "generation": "not_applicable",
+    "side_observation_quality": "not_applicable"
+   },
+   "noise_detail": {
+    "variance": "homoscedastic",
+    "moment": "not_applicable"
+   },
+   "combinatorial": {
+    "family": "arbitrary_subset",
+    "reward": "linear",
+    "loss_scale": "unspecified",
+    "outcome_dependence": "independent",
+    "item_features": "none"
+   },
+   "reward_model": {
+    "kind": "not_applicable",
+    "selection": "not_applicable"
+   },
+   "constraints": {
+    "kind": "per_round_high_prob",
+    "violation": "bounded_cumulative",
+    "known_baseline": "not_applicable",
+    "signal": "observed_noisy"
+   },
+   "preference": {
+    "model": "not_applicable",
+    "winner": "not_applicable",
+    "comparison": "not_applicable",
+    "regret_type": "not_applicable"
+   },
+   "partial_monitoring": {
+    "observability": "not_applicable",
+    "structure": "not_applicable"
+   },
+   "delay": {
+    "generation": "not_applicable",
+    "knowledge": "not_applicable",
+    "observability": "not_applicable",
+    "coupling": "not_applicable"
+   },
+   "target_functional": {
+    "kind": "not_applicable"
+   },
+   "privacy": {
+    "model": "not_applicable",
+    "protected": "not_applicable",
+    "type": "not_applicable"
+   },
+   "batched": {
+    "grid": "not_applicable"
+   },
+   "query_cost": {
+    "kind": "not_applicable",
+    "budget_type": "not_applicable"
+   },
+   "market": {
+    "mechanism": "other",
+    "value_timing": "unspecified"
+   },
+   "kernel": {
+    "family": "not_applicable"
+   },
+   "parameters": {},
+   "in_scope": true,
+   "out_of_scope_reason": null,
+   "unmapped": [
+    "A super-arm is one bid per subcampaign (N subcampaigns, finite bid sets X_j); the expected number of clicks n_j(.) and cost c_j(.) of each subcampaign are independent Gaussian-process samples over the bids (GP-structured base arms within each subcampaign).",
+    "Two per-round constraints on unknown expected quantities: ROI (sum_j v_j n_j / sum_j c_j >= lambda) and daily budget (sum_j c_j <= beta); the feasible set of super-arms is unknown.",
+    "The learner knows the values per click v_j, the ROI threshold lambda and the budget beta.",
+    "Regret is measured against the optimal clairvoyant solution that satisfies the constraints; the learner is allowed to violate them."
+   ],
+   "definition_quote": "For every round $t \\in \\{1, \\ldots, T\\}$, the goal is to find the values of bids maximizing the overall cumulative expected revenue while keeping the ROI above a fixed value $\\lambda \\in \\mathbb{R}^+$ and the budget below a daily value $\\beta \\in \\mathbb{R}^+$. [...] noisy realizations: \\tilde{n}_{j,h}(x_{j,t}) = n_j(x_{j,t}) + \\zeta_n, \\tilde{c}_{j,h}(x_{j,t}) = c_j(x_{j,t}) + \\zeta_c [...] where $\\zeta_n$ and $\\zeta_c$ are Gaussian zero-mean noise with variance $\\sigma_n^2$ and $\\sigma_c^2$ [...] we assume that the number of clicks $n_j(\\cdot)$ and costs $c_j(\\cdot)$ functions are Gaussian Processes (GPs)"
+  },
+  {
+   "id": "s2",
+   "name_in_paper": "Online bid optimization with ROI and budget constraints (safe: eta-safe learning policy)",
+   "objective": "cumulative_regret",
+   "feedback": "semi_bandit",
+   "environment": "stochastic_iid",
+   "action_space": "combinatorial",
+   "function_class": [],
+   "domain": "not_applicable",
+   "context": "none",
+   "noise": "gaussian_known_variance",
+   "learner_knows": [
+    "T",
+    "sigma_std",
+    "kernel",
+    "prior"
+   ],
+   "instance_assumptions": [
+    "bayesian_prior"
+   ],
+   "extras": [
+    "safety_constraints"
+   ],
+   "action_set": {
+    "shape": "finite",
+    "time_varying": "fixed",
+    "access": "explicit",
+    "norm_bound": "not_applicable",
+    "parameter_set": "not_applicable",
+    "loss_set": "not_applicable",
+    "parameter_structure": "not_applicable",
+    "parameter_sharing": "not_applicable"
+   },
+   "corruption": {
+    "adversary": "not_applicable",
+    "budget_measure": "not_applicable",
+    "structure": "not_applicable",
+    "regret_reference": "not_applicable",
+    "model": "not_applicable",
+    "target": "not_applicable"
+   },
+   "feedback_graph": {
+    "observability": "not_applicable",
+    "time_varying": "not_applicable",
+    "knowledge": "not_applicable",
+    "self_loops": "not_applicable",
+    "directedness": "not_applicable",
+    "generation": "not_applicable",
+    "side_observation_quality": "not_applicable"
+   },
+   "noise_detail": {
+    "variance": "homoscedastic",
+    "moment": "not_applicable"
+   },
+   "combinatorial": {
+    "family": "arbitrary_subset",
+    "reward": "linear",
+    "loss_scale": "unspecified",
+    "outcome_dependence": "independent",
+    "item_features": "none"
+   },
+   "reward_model": {
+    "kind": "not_applicable",
+    "selection": "not_applicable"
+   },
+   "constraints": {
+    "kind": "per_round_high_prob",
+    "violation": "never",
+    "known_baseline": "not_applicable",
+    "signal": "observed_noisy"
+   },
+   "preference": {
+    "model": "not_applicable",
+    "winner": "not_applicable",
+    "comparison": "not_applicable",
+    "regret_type": "not_applicable"
+   },
+   "partial_monitoring": {
+    "observability": "not_applicable",
+    "structure": "not_applicable"
+   },
+   "delay": {
+    "generation": "not_applicable",
+    "knowledge": "not_applicable",
+    "observability": "not_applicable",
+    "coupling": "not_applicable"
+   },
+   "target_functional": {
+    "kind": "not_applicable"
+   },
+   "privacy": {
+    "model": "not_applicable",
+    "protected": "not_applicable",
+    "type": "not_applicable"
+   },
+   "batched": {
+    "grid": "not_applicable"
+   },
+   "query_cost": {
+    "kind": "not_applicable",
+    "budget_type": "not_applicable"
+   },
+   "market": {
+    "mechanism": "other",
+    "value_timing": "unspecified"
+   },
+   "kernel": {
+    "family": "not_applicable"
+   },
+   "parameters": {},
+   "in_scope": true,
+   "out_of_scope_reason": null,
+   "unmapped": [
+    "A super-arm is one bid per subcampaign (N subcampaigns, finite bid sets X_j); the expected number of clicks n_j(.) and cost c_j(.) of each subcampaign are independent Gaussian-process samples over the bids.",
+    "Two per-round constraints on unknown expected quantities: ROI (sum_j v_j n_j / sum_j c_j >= lambda) and daily budget (sum_j c_j <= beta). Safety is measured by the expected number of rounds in which at least one constraint is violated (eta-safety).",
+    "The learner knows the values per click v_j, the ROI threshold lambda and the budget beta."
+   ],
+   "definition_quote": "Given $\\eta \\in (0, \\ T]$, a learning policy $\\mathfrak{U}$ generating an allocation $\\{ \\hat{x}_{j,t} \\}_{j=1}^N$ is $\\eta$-\\emph{safe} if the expected number of times it violates at least one of the Constraints~(\\ref{formulation:roiconstraint}) and~(\\ref{formulation:budgetconstraint}) from $t=1$ to $t=T$ is less than $\\eta$"
+  },
+  {
+   "id": "s3",
+   "name_in_paper": "Online bid optimization with tolerances psi, phi on the ROI and budget constraints (auxiliary problem)",
+   "objective": "cumulative_regret",
+   "feedback": "semi_bandit",
+   "environment": "stochastic_iid",
+   "action_space": "combinatorial",
+   "function_class": [],
+   "domain": "not_applicable",
+   "context": "none",
+   "noise": "gaussian_known_variance",
+   "learner_knows": [
+    "T",
+    "sigma_std",
+    "kernel",
+    "prior"
+   ],
+   "instance_assumptions": [
+    "bayesian_prior"
+   ],
+   "extras": [
+    "safety_constraints"
+   ],
+   "action_set": {
+    "shape": "finite",
+    "time_varying": "fixed",
+    "access": "explicit",
+    "norm_bound": "not_applicable",
+    "parameter_set": "not_applicable",
+    "loss_set": "not_applicable",
+    "parameter_structure": "not_applicable",
+    "parameter_sharing": "not_applicable"
+   },
+   "corruption": {
+    "adversary": "not_applicable",
+    "budget_measure": "not_applicable",
+    "structure": "not_applicable",
+    "regret_reference": "not_applicable",
+    "model": "not_applicable",
+    "target": "not_applicable"
+   },
+   "feedback_graph": {
+    "observability": "not_applicable",
+    "time_varying": "not_applicable",
+    "knowledge": "not_applicable",
+    "self_loops": "not_applicable",
+    "directedness": "not_applicable",
+    "generation": "not_applicable",
+    "side_observation_quality": "not_applicable"
+   },
+   "noise_detail": {
+    "variance": "homoscedastic",
+    "moment": "not_applicable"
+   },
+   "combinatorial": {
+    "family": "arbitrary_subset",
+    "reward": "linear",
+    "loss_scale": "unspecified",
+    "outcome_dependence": "independent",
+    "item_features": "none"
+   },
+   "reward_model": {
+    "kind": "not_applicable",
+    "selection": "not_applicable"
+   },
+   "constraints": {
+    "kind": "per_round_high_prob",
+    "violation": "never",
+    "known_baseline": "not_applicable",
+    "signal": "observed_noisy"
+   },
+   "preference": {
+    "model": "not_applicable",
+    "winner": "not_applicable",
+    "comparison": "not_applicable",
+    "regret_type": "not_applicable"
+   },
+   "partial_monitoring": {
+    "observability": "not_applicable",
+    "structure": "not_applicable"
+   },
+   "delay": {
+    "generation": "not_applicable",
+    "knowledge": "not_applicable",
+    "observability": "not_applicable",
+    "coupling": "not_applicable"
+   },
+   "target_functional": {
+    "kind": "not_applicable"
+   },
+   "privacy": {
+    "model": "not_applicable",
+    "protected": "not_applicable",
+    "type": "not_applicable"
+   },
+   "batched": {
+    "grid": "not_applicable"
+   },
+   "query_cost": {
+    "kind": "not_applicable",
+    "budget_type": "not_applicable"
+   },
+   "market": {
+    "mechanism": "other",
+    "value_timing": "unspecified"
+   },
+   "kernel": {
+    "family": "not_applicable"
+   },
+   "parameters": {},
+   "in_scope": true,
+   "out_of_scope_reason": null,
+   "unmapped": [
+    "Constraints are relaxed by tolerances: ROI >= lambda - psi and spend <= beta + phi (auxiliary problem); safety is required w.r.t. the relaxed constraints while regret is measured against the optimum of the original (unrelaxed) problem.",
+    "A super-arm is one bid per subcampaign; clicks n_j(.) and costs c_j(.) of each subcampaign are independent Gaussian-process samples over the bids.",
+    "The learner knows v_j, lambda, beta; the tolerance psi prescribed by the theorems depends on beta_opt (optimal spend) and n_max (maximum expected number of clicks)."
+   ],
+   "definition_quote": "Given an instance of the problem in Equations~(\\ref{formulation:objectivefunction})-(\\ref{formulation:budgetconstraint}) that we call \\emph{original problem}, we build an \\emph{auxiliary problem} in which we slightly relax the ROI and budget constraints. Formally, the GCB_safe$(\\psi, \\phi)$ is the GCB_safe applied to the auxiliary problem in which the parameters $\\lambda$ and $\\beta$ have been substituted with $\\lambda - \\psi$ and $\\beta + \\phi$"
+  },
+  {
+   "id": "s4",
+   "name_in_paper": "Online bid optimization with ROI and budget constraints (lower bound)",
+   "objective": "cumulative_regret",
+   "feedback": "semi_bandit",
+   "environment": "stochastic_iid",
+   "action_space": "combinatorial",
+   "function_class": [],
+   "domain": "not_applicable",
+   "context": "none",
+   "noise": "gaussian_known_variance",
+   "learner_knows": [
+    "T",
+    "sigma_std"
+   ],
+   "instance_assumptions": [],
+   "extras": [
+    "safety_constraints"
+   ],
+   "action_set": {
+    "shape": "finite",
+    "time_varying": "fixed",
+    "access": "explicit",
+    "norm_bound": "not_applicable",
+    "parameter_set": "not_applicable",
+    "loss_set": "not_applicable",
+    "parameter_structure": "not_applicable",
+    "parameter_sharing": "not_applicable"
+   },
+   "corruption": {
+    "adversary": "not_applicable",
+    "budget_measure": "not_applicable",
+    "structure": "not_applicable",
+    "regret_reference": "not_applicable",
+    "model": "not_applicable",
+    "target": "not_applicable"
+   },
+   "feedback_graph": {
+    "observability": "not_applicable",
+    "time_varying": "not_applicable",
+    "knowledge": "not_applicable",
+    "self_loops": "not_applicable",
+    "directedness": "not_applicable",
+    "generation": "not_applicable",
+    "side_observation_quality": "not_applicable"
+   },
+   "noise_detail": {
+    "variance": "homoscedastic",
+    "moment": "not_applicable"
+   },
+   "combinatorial": {
+    "family": "arbitrary_subset",
+    "reward": "linear",
+    "loss_scale": "unspecified",
+    "outcome_dependence": "independent",
+    "item_features": "none"
+   },
+   "reward_model": {
+    "kind": "not_applicable",
+    "selection": "not_applicable"
+   },
+   "constraints": {
+    "kind": "per_round_high_prob",
+    "violation": "bounded_cumulative",
+    "known_baseline": "not_applicable",
+    "signal": "observed_noisy"
+   },
+   "preference": {
+    "model": "not_applicable",
+    "winner": "not_applicable",
+    "comparison": "not_applicable",
+    "regret_type": "not_applicable"
+   },
+   "partial_monitoring": {
+    "observability": "not_applicable",
+    "structure": "not_applicable"
+   },
+   "delay": {
+    "generation": "not_applicable",
+    "knowledge": "not_applicable",
+    "observability": "not_applicable",
+    "coupling": "not_applicable"
+   },
+   "target_functional": {
+    "kind": "not_applicable"
+   },
+   "privacy": {
+    "model": "not_applicable",
+    "protected": "not_applicable",
+    "type": "not_applicable"
+   },
+   "batched": {
+    "grid": "not_applicable"
+   },
+   "query_cost": {
+    "kind": "not_applicable",
+    "budget_type": "not_applicable"
+   },
+   "market": {
+    "mechanism": "other",
+    "value_timing": "unspecified"
+   },
+   "kernel": {
+    "family": "not_applicable"
+   },
+   "parameters": {},
+   "in_scope": true,
+   "out_of_scope_reason": null,
+   "unmapped": [
+    "Per-round ROI and budget constraints on unknown expected quantities; the trade-off is between pseudo-regret and the expected number of rounds in which a constraint is violated.",
+    "The learner knows v_j, lambda and beta."
+   ],
+   "definition_quote": "In principle, we would design \\emph{no-regret} algorithms, i.e., whose pseudo-regret $R_T(\\mathfrak{U})$ increases sub-linearly w.r.t.~$T$, and, at the same time, that are $\\eta$-safe, with $\\eta$ sublinearly increasing in (or is independent of) $T$. However, the following theorem shows that no online learning algorithm can provide a sublinear pseudo-regret while guaranteeing safety."
+  }
+ ],
+ "algorithms": [
+  {
+   "id": "a1",
+   "name": "GCB",
+   "registry_id": null,
+   "is_new": false,
+   "techniques": [
+    "optimism"
+   ],
+   "requires_knowledge_of": [
+    "T",
+    "sigma_n",
+    "sigma_c",
+    "kernel",
+    "v_j",
+    "lambda",
+    "beta",
+    "delta"
+   ]
+  },
+  {
+   "id": "a2",
+   "name": "GCB_safe",
+   "registry_id": null,
+   "is_new": true,
+   "techniques": [
+    "optimism"
+   ],
+   "requires_knowledge_of": [
+    "T",
+    "sigma_n",
+    "sigma_c",
+    "kernel",
+    "v_j",
+    "lambda",
+    "beta",
+    "delta"
+   ]
+  },
+  {
+   "id": "a3",
+   "name": "GCB_safe(psi, phi)",
+   "registry_id": null,
+   "is_new": true,
+   "techniques": [
+    "optimism"
+   ],
+   "requires_knowledge_of": [
+    "T",
+    "sigma_n",
+    "sigma_c",
+    "kernel",
+    "v_j",
+    "lambda",
+    "beta",
+    "delta",
+    "psi",
+    "phi",
+    "beta_opt",
+    "n_max"
+   ]
+  }
+ ],
+ "results": [
+  {
+   "id": "r1",
+   "setting": "s4",
+   "side": "lower",
+   "algorithm": null,
+   "algorithm_class": "other",
+   "quantity": "pseudo_regret",
+   "dependence": "worst_case",
+   "probability": "expectation",
+   "comparator": "best_feasible_policy",
+   "horizon": "known",
+   "compute": "not_stated",
+   "bound": {
+    "notation": "exact",
+    "expression": "(1/2 - eps_alg)*T",
+    "expression_latex": "(1/2-\\epsilon)\\,T",
+    "regime": "for every eps_alg > 0 and every T"
+   },
+   "symbols": {},
+   "conditions": [
+    "algorithms that violate (in expectation) the constraints less than (1/2 - eps_alg)*T times"
+   ],
+   "tuning": [],
+   "is_new": true,
+   "source": {
+    "label": null,
+    "number": "Theorem (Pseudo-regret/safety tradeoff)",
+    "quote": "For every $\\epsilon > 0$ and time horizon $T$, there is no algorithm with pseudo-regret smaller than $(1/2-\\epsilon)\\,T$ and that violates (in expectation) the constraints less than $(1/2-\\epsilon)\\,T$ times."
+   },
+   "confidence": "medium",
+   "notes": "Impossibility result: any algorithm with fewer than (1/2-eps)T expected violations has pseudo-regret at least (1/2-eps)T on some instance. Hard instance: a single subcampaign with two bids and Gaussian costs N(1,1) vs N(1+delta,1). The theorem has no LaTeX label or printed number in the source."
+  },
+  {
+   "id": "r2",
+   "setting": "s1",
+   "side": "upper",
+   "algorithm": "a1",
+   "algorithm_class": null,
+   "quantity": "high_probability_regret",
+   "dependence": "worst_case",
+   "probability": "high_probability",
+   "comparator": "best_feasible_policy",
+   "horizon": "known",
+   "compute": "not_stated",
+   "bound": {
+    "notation": "exact",
+    "expression": "sqrt(8*T*v_max**2*N_c**3*b_T*sum_gamma/log(1 + sigma_std**2))",
+    "expression_latex": "\\sqrt{\\frac{8 T v^2_{\\max} N^3 b_T}{\\ln(1 + \\sigma_n^2)} \\sum_{j=1}^N \\gamma_{j,T}}",
+    "regime": null
+   },
+   "symbols": {
+    "N_c": "number of subcampaigns (paper's N)",
+    "v_max": "maximum value per click over subcampaigns",
+    "b_T": "uncertainty term b_T = 2*log(pi^2*N_c*Q*T^3/(3*delta)), Q = max_j |X_j| number of bids per subcampaign",
+    "sum_gamma": "sum over subcampaigns j of the maximum information gain gamma_{j,T} of the GP on the number of clicks",
+    "sigma_std": "here: sigma_n, standard deviation of the Gaussian noise on the number of clicks"
+   },
+   "conditions": [
+    "n_j and c_j are samples of independent Gaussian processes",
+    "revenue and cost values lie in the discretized sets R and Y"
+   ],
+   "tuning": [
+    "b_t = 2*ln(pi^2*N*Q*T*t^2/(3*delta))"
+   ],
+   "is_new": true,
+   "source": {
+    "label": "thm:gcbregret",
+    "number": "Theorem (thm:gcbregret)",
+    "quote": "Given $\\delta \\in (0, \\ 1)$, \\textsf{GCB} applied to the problem in Equations~(\\ref{formulation:objectivefunction})-(\\ref{formulation:budgetconstraint}), with probability at least $1 - \\delta$, suffers from a pseudo-regret of: \\begin{equation*} R_T(\\textsf{GCB }) \\leq \\sqrt{\\frac{8 T v^2_{\\max} N^3 b_T}{\\ln(1 + \\sigma_n^2)} \\sum_{j=1}^N \\gamma_{j,T}}~~, \\end{equation*} where $b_t := 2 \\ln \\left( \\frac{\\pi^2 N Q T t^2 }{3 \\delta} \\right)$ is an uncertainty term used to guarantee the confidence level required by \\textsf{GCB}, $v_{\\max} := \\max_{j \\in \\{1, \\ldots, N\\}} v_j$ ..."
+   },
+   "confidence": "medium",
+   "notes": "The theorem writes ln(1+sigma_n^2) in the denominator while the proof uses log(1+sigma_n^{-2}); recorded as stated. The paper remarks (informally) that with squared exponential kernels the bound becomes O(N^{3/2} (ln T)^{5/2} sqrt(T)). GCB violates the constraints a linear number of times (see r3). The per-round optimisation is a pseudo-polynomial dynamic program. Compared to the feasible clairvoyant optimum."
+  },
+  {
+   "id": "r3",
+   "setting": "s1",
+   "side": "lower",
+   "algorithm": "a1",
+   "algorithm_class": "other",
+   "quantity": "other",
+   "dependence": "worst_case",
+   "probability": "expectation",
+   "comparator": "not_applicable",
+   "horizon": "known",
+   "compute": "not_stated",
+   "bound": {
+    "notation": "exact",
+    "expression": "T - delta/(2*N_c*Q*T)",
+    "expression_latex": "\\eta \\geq T - \\frac{\\delta}{2 N Q T}",
+    "regime": null
+   },
+   "symbols": {
+    "N_c": "number of subcampaigns (paper's N)",
+    "Q": "maximum number of bids in a subcampaign, max_j |X_j|"
+   },
+   "conditions": [
+    "specific algorithm: GCB with b_t = 2*ln(pi^2*N*Q*T*t^2/(3*delta))",
+    "the proof considers the case in which the (estimated) ROI and budget constraints are active at the chosen allocation"
+   ],
+   "tuning": [
+    "b_t = 2*ln(pi^2*N*Q*T*t^2/(3*delta))"
+   ],
+   "is_new": true,
+   "source": {
+    "label": "thm:gcbconst",
+    "number": "Theorem (thm:gcbconst)",
+    "quote": "Given $\\delta \\in (0, \\ 1)$, \\textsf{GCB} applied to the problem in Equations~(\\ref{formulation:objectivefunction})-(\\ref{formulation:budgetconstraint}) with $b_t := 2 \\ln \\left( \\frac{\\pi^2 N Q T t^2 }{3 \\delta} \\right)$ is $\\eta$-safe where $\\eta \\geq T - \\frac{\\delta}{2 N Q T}$ and, therefore, the number of constraints violations is linear in $T$."
+   },
+   "confidence": "medium",
+   "notes": "Quantity is the expected number of rounds in which at least one constraint is violated; this is a lower bound on it for the specific algorithm GCB."
+  },
+  {
+   "id": "r4",
+   "setting": "s1",
+   "side": "upper",
+   "algorithm": "a1",
+   "algorithm_class": null,
+   "quantity": "other",
+   "dependence": "worst_case",
+   "probability": "high_probability",
+   "comparator": "not_applicable",
+   "horizon": "known",
+   "compute": "not_stated",
+   "bound": {
+    "notation": "O",
+    "expression": "sqrt(T*sum_gamma_c)",
+    "expression_latex": "\\mathcal{O} \\left( \\sqrt{T \\sum_{j=1}^N \\gamma_{j,T}^c} \\right)",
+    "regime": null
+   },
+   "symbols": {
+    "sum_gamma_c": "sum over subcampaigns j of the maximum information gain gamma^c_{j,T} of the GP modelling the costs"
+   },
+   "conditions": [],
+   "tuning": [],
+   "is_new": true,
+   "source": {
+    "label": "thm:gcbviolation",
+    "number": "Theorem (thm:gcbviolation)",
+    "quote": "Given $\\delta \\in (0,1)$, the cumulated violation of the two constraints provided by the \\textsf{GCB} algorithm with probability at least $1 - \\delta$, satisfies: $\\sum_{t=1}^T \\sum_{j=1}^N c_j(x_{j,t}) - T \\ \\beta \\leq \\mathcal{O} \\left( \\sqrt{T \\sum_{j=1}^N \\gamma_{j,T}^c} \\right)$, $T \\lambda - \\sum_{t=1}^T \\frac{\\sum_{j=1}^N v_j n_j(x_{j,t})}{\\sum_{j=1}^N c_j(x_{j,t})} \\leq \\mathcal{O} \\left( \\sqrt{T \\sum_{j=1}^N(\\gamma_{j,T} + \\gamma_{j,T}^c)} \\right)$"
+   },
+   "confidence": "medium",
+   "notes": "Cumulative budget-constraint violation sum_t sum_j c_j(x_{j,t}) - T*beta of GCB. Appendix theorem; number not printed in the source."
+  },
+  {
+   "id": "r5",
+   "setting": "s1",
+   "side": "upper",
+   "algorithm": "a1",
+   "algorithm_class": null,
+   "quantity": "other",
+   "dependence": "worst_case",
+   "probability": "high_probability",
+   "comparator": "not_applicable",
+   "horizon": "known",
+   "compute": "not_stated",
+   "bound": {
+    "notation": "O",
+    "expression": "sqrt(T*(sum_gamma + sum_gamma_c))",
+    "expression_latex": "\\mathcal{O} \\left( \\sqrt{T \\sum_{j=1}^N(\\gamma_{j,T} + \\gamma_{j,T}^c)} \\right)",
+    "regime": null
+   },
+   "symbols": {
+    "sum_gamma": "sum over subcampaigns j of the maximum information gain gamma_{j,T} of the GP on the number of clicks",
+    "sum_gamma_c": "sum over subcampaigns j of the maximum information gain gamma^c_{j,T} of the GP modelling the costs"
+   },
+   "conditions": [
+    "c_min - sqrt(b_T)*sigma_c > 0 (assumed in the proof)"
+   ],
+   "tuning": [],
+   "is_new": true,
+   "source": {
+    "label": "thm:gcbviolation",
+    "number": "Theorem (thm:gcbviolation)",
+    "quote": "Given $\\delta \\in (0,1)$, the cumulated violation of the two constraints provided by the \\textsf{GCB} algorithm with probability at least $1 - \\delta$, satisfies: ... $T \\lambda - \\sum_{t=1}^T \\frac{\\sum_{j=1}^N v_j n_j(x_{j,t})}{\\sum_{j=1}^N c_j(x_{j,t})} \\leq \\mathcal{O} \\left( \\sqrt{T \\sum_{j=1}^N(\\gamma_{j,T} + \\gamma_{j,T}^c)} \\right)$, where $\\gamma_{j,t}^c$ is the maximum information gain of the GPs modeling the costs of $j$-th subcampaign after $t$ samples."
+   },
+   "confidence": "medium",
+   "notes": "Cumulative ROI-constraint violation T*lambda - sum_t ROI_t of GCB. The O hides factors depending on c_min, c_max, n_max, v_max, N and b_T."
+  },
+  {
+   "id": "r6",
+   "setting": "s2",
+   "side": "lower",
+   "algorithm": "a2",
+   "algorithm_class": "other",
+   "quantity": "pseudo_regret",
+   "dependence": "worst_case",
+   "probability": "expectation",
+   "comparator": "best_feasible_policy",
+   "horizon": "known",
+   "compute": "not_stated",
+   "bound": {
+    "notation": "Theta",
+    "expression": "T",
+    "expression_latex": "\\Theta(T)",
+    "regime": null
+   },
+   "symbols": {},
+   "conditions": [
+    "specific algorithm: GCB_safe with b_t = 2*ln(pi^2*N*Q*T*t^2/(3*delta))"
+   ],
+   "tuning": [
+    "b_t = 2*ln(pi^2*N*Q*T*t^2/(3*delta))"
+   ],
+   "is_new": true,
+   "source": {
+    "label": "thm:gcbsaferegret",
+    "number": "Theorem (thm:gcbsaferegret)",
+    "quote": "Given $\\delta \\in (0, \\ 1)$, GCB_safe with $b_t := 2 \\ln \\left( \\frac{\\pi^2 N Q T t^2 }{3 \\delta} \\right)$, applied to the problem in Equations~(\\ref{formulation:objectivefunction})-(\\ref{formulation:budgetconstraint}) suffers from a pseudo-regret $R_t(GCB_safe) = \\Theta(T)$."
+   },
+   "confidence": "medium",
+   "notes": "Negative result for the specific algorithm GCB_safe (linear regret); recorded as a lower bound with Theta notation as stated. The proof argues that with probability 1-delta the optimal allocation is never deemed feasible."
+  },
+  {
+   "id": "r7",
+   "setting": "s2",
+   "side": "upper",
+   "algorithm": "a2",
+   "algorithm_class": null,
+   "quantity": "other",
+   "dependence": "worst_case",
+   "probability": "expectation",
+   "comparator": "not_applicable",
+   "horizon": "known",
+   "compute": "not_stated",
+   "bound": {
+    "notation": "exact",
+    "expression": "delta",
+    "expression_latex": "\\delta",
+    "regime": null
+   },
+   "symbols": {},
+   "conditions": [
+    "n_j and c_j are samples of independent Gaussian processes"
+   ],
+   "tuning": [
+    "b_t = 2*ln(pi^2*N*Q*T*t^2/(3*delta))"
+   ],
+   "is_new": true,
+   "source": {
+    "label": "thm:gcbsafeconst",
+    "number": "Theorem (thm:gcbsafeconst)",
+    "quote": "Given $\\delta \\in (0, \\ 1)$, GCB_safe with $b_t := 2 \\ln \\left( \\frac{\\pi^2 N Q T t^2 }{3 \\delta} \\right)$, applied to the problem in Equations~(\\ref{formulation:objectivefunction})-(\\ref{formulation:budgetconstraint}) is $\\delta$-safe and the number of constraints violations is constant in $T$."
+   },
+   "confidence": "high",
+   "notes": "delta-safe: the expected number of rounds (sum over t of violation probabilities) in which at least one of the ROI/budget constraints is violated is at most delta."
+  },
+  {
+   "id": "r8",
+   "setting": "s3",
+   "side": "upper",
+   "algorithm": "a3",
+   "algorithm_class": null,
+   "quantity": "high_probability_regret",
+   "dependence": "worst_case",
+   "probability": "high_probability",
+   "comparator": "best_feasible_policy",
+   "horizon": "known",
+   "compute": "not_stated",
+   "bound": {
+    "notation": "O",
+    "expression": "sqrt(T*sum_gamma)",
+    "expression_latex": "\\mathcal{O} \\left( \\sqrt{T \\sum_{j=1}^N \\gamma_{j,T}} \\right)",
+    "regime": null
+   },
+   "symbols": {
+    "sum_gamma": "sum over subcampaigns j of the maximum information gain gamma_{j,T} of the GP on the number of clicks"
+   },
+   "conditions": [
+    "delta' <= delta",
+    "regret is w.r.t. the optimal solution of the original (unrelaxed) problem while the algorithm is only required to satisfy the relaxed constraints lambda - psi, beta + phi"
+   ],
+   "tuning": [
+    "psi = 2*(beta_opt + n_max)/beta_opt^2 * sigma_c * sum_j v_j * sqrt(2*ln(pi^2*N*Q*T^3/(3*delta')))",
+    "phi = 2*N*sigma_c*sqrt(2*ln(pi^2*N*Q*T^3/(3*delta')))",
+    "b_t = 2*ln(pi^2*N*Q*T*t^2/(3*delta))"
+   ],
+   "is_new": true,
+   "source": {
+    "label": "thm:gcbsaferelaxboth",
+    "number": "Theorem (thm:gcbsaferelaxboth)",
+    "quote": "Given $\\delta' \\leq \\delta$ and setting $\\psi = 2 \\frac{\\beta_{opt}+n_{\\max}}{\\beta^2_{opt}} \\sigma_c \\sum_{j=1}^N v_j \\sqrt{2 \\ln\\left(\\frac{\\pi^2 N Q T^3}{3 \\delta'}\\right)}$ and $\\phi = 2 N \\sigma_c \\sqrt{2 \\ln\\left(\\frac{\\pi^2 N Q T^3}{3 \\delta'}\\right)}$, GCB_safe$(\\psi, \\phi)$ provides a pseudo-regret w.r.t.~the optimal solution to the original problem of $\\mathcal{O} \\left( \\sqrt{T \\sum_{j=1}^N \\gamma_{j,T}} \\right)$ with probability at least $1 - \\delta - \\frac{\\delta'}{Q T^2}$."
+   },
+   "confidence": "high",
+   "notes": "Holds with probability at least 1 - delta - delta'/(Q T^2). The tolerances psi and phi are part of the problem relaxation (setting s3) but are chosen as stated; psi depends on beta_opt and n_max."
+  },
+  {
+   "id": "r9",
+   "setting": "s3",
+   "side": "upper",
+   "algorithm": "a3",
+   "algorithm_class": null,
+   "quantity": "other",
+   "dependence": "worst_case",
+   "probability": "expectation",
+   "comparator": "not_applicable",
+   "horizon": "known",
+   "compute": "not_stated",
+   "bound": {
+    "notation": "exact",
+    "expression": "delta",
+    "expression_latex": "\\delta",
+    "regime": null
+   },
+   "symbols": {},
+   "conditions": [
+    "safety is measured w.r.t. the constraints of the auxiliary (relaxed) problem: ROI >= lambda - psi, spend <= beta + phi"
+   ],
+   "tuning": [
+    "b_t = 2*ln(pi^2*N*Q*T*t^2/(3*delta))"
+   ],
+   "is_new": true,
+   "source": {
+    "label": "thm:gcbsaferelaxbothsafe",
+    "number": "Corollary (thm:gcbsaferelaxbothsafe)",
+    "quote": "Given $\\delta \\in (0, \\ 1)$, GCB_safe$(\\psi, \\phi)$ with $b_t := 2 \\ln \\left( \\frac{\\pi^2 N Q T t^2 }{3 \\delta} \\right)$ is $\\delta$-safe w.r.t.~the constraints of the auxiliary problem in Equations~(\\ref{formulation:auxinit})-(\\ref{formulation:auxend})."
+   },
+   "confidence": "high",
+   "notes": "Expected number of rounds violating the relaxed constraints is at most delta. Direct corollary of thm:gcbsafeconst applied to the auxiliary problem."
+  },
+  {
+   "id": "r10",
+   "setting": "s3",
+   "side": "upper",
+   "algorithm": "a3",
+   "algorithm_class": null,
+   "quantity": "high_probability_regret",
+   "dependence": "worst_case",
+   "probability": "high_probability",
+   "comparator": "best_feasible_policy",
+   "horizon": "known",
+   "compute": "not_stated",
+   "bound": {
+    "notation": "O",
+    "expression": "sqrt(T*sum_gamma)",
+    "expression_latex": "\\mathcal{O} \\left( \\sqrt{T \\sum_{j=1}^N \\gamma_{j,T}} \\right)",
+    "regime": null
+   },
+   "symbols": {
+    "sum_gamma": "sum over subcampaigns j of the maximum information gain gamma_{j,T} of the GP on the number of clicks"
+   },
+   "conditions": [
+    "phi = 0 (only the ROI constraint is relaxed)",
+    "beta_opt < beta * sum_j v_j / (N*beta_opt*psi/(beta_opt + n_max) + sum_j v_j), where beta_opt is the spend at the optimal solution of the original problem",
+    "delta' <= delta"
+   ],
+   "tuning": [
+    "psi >= 2*(beta_opt + n_max)/beta_opt^2 * sum_j v_j * sqrt(2*ln(pi^2*N*Q*T^3/(3*delta'))) * sigma_c",
+    "b_t = 2*ln(pi^2*N*Q*T*t^2/(3*delta))"
+   ],
+   "is_new": true,
+   "source": {
+    "label": "thm:gcbsaferelaxother",
+    "number": "Theorem (thm:gcbsaferelaxother)",
+    "quote": "When: $\\psi \\geq 2 \\frac{\\beta_{opt} + n_{\\max} }{\\beta^2_{opt}} \\sum_{j=1}^N v_j \\sqrt{2 \\ln\\left(\\frac{\\pi^2 N Q T^3}{3 \\delta'}\\right)} \\sigma_c$ and $\\beta_{opt}  < \\beta \\frac{\\sum_{j=1}^N v_j}{ \\frac{N \\ \\beta_{opt} \\psi}{\\beta_{opt} + n_{\\max}} + \\sum_{j=1}^N v_j}$, where $\\delta' \\leq \\delta$, ... GCB_safe$(\\psi, 0)$ provides a pseudo-regret w.r.t.~the optimal solution to the original problem of $\\mathcal{O} \\left( \\sqrt{T \\sum_{j=1}^N \\gamma_{j,T}} \\right)$ with probability at least $1 - \\delta - \\frac{\\delta'}{Q T^2}$, while being $\\delta$-safe w.r.t.~the constraints of the auxiliary problem."
+   },
+   "confidence": "medium",
+   "notes": "Appendix theorem for GCB_safe(psi, 0); holds with probability at least 1 - delta - delta'/(Q T^2). Also states delta-safety w.r.t. the auxiliary problem (same as r9, not recorded separately)."
+  },
+  {
+   "id": "r11",
+   "setting": "s3",
+   "side": "upper",
+   "algorithm": "a3",
+   "algorithm_class": null,
+   "quantity": "high_probability_regret",
+   "dependence": "worst_case",
+   "probability": "high_probability",
+   "comparator": "best_feasible_policy",
+   "horizon": "known",
+   "compute": "not_stated",
+   "bound": {
+    "notation": "O",
+    "expression": "sqrt(T*sum_gamma)",
+    "expression_latex": "\\mathcal{O} \\left( \\sqrt{T \\sum_{j=1}^N \\gamma_{j,T}} \\right)",
+    "regime": null
+   },
+   "symbols": {
+    "sum_gamma": "sum over subcampaigns j of the maximum information gain gamma_{j,T} of the GP on the number of clicks"
+   },
+   "conditions": [
+    "psi = 0 (only the budget constraint is relaxed)",
+    "lambda_opt > lambda + (beta + n_max)*phi*sum_j v_j/(N*beta^2), where lambda_opt is the ROI of the optimal solution of the original problem",
+    "delta' <= delta"
+   ],
+   "tuning": [
+    "phi >= 2*N*sqrt(2*ln(pi^2*N*Q*T^3/(3*delta')))*sigma_c",
+    "b_t = 2*ln(pi^2*N*Q*T*t^2/(3*delta))"
+   ],
+   "is_new": true,
+   "source": {
+    "label": "thm:gcbsaferelax",
+    "number": "Theorem (thm:gcbsaferelax)",
+    "quote": "When: $$\\phi \\geq 2 N \\sqrt{2 \\ln\\left(\\frac{\\pi^2 N Q T^3}{3 \\delta'}\\right)} \\sigma_c$$ and $$\\lambda_{opt} > \\lambda + \\frac{(\\beta + n_{\\max}) \\phi \\sum_{j=1}^N v_j}{N \\beta^2},$$ where $\\delta' \\leq \\delta$, and $n_{\\max} := \\max_{j,x} n_j(x)$ is maximum expected number of clicks, GCB_safe$(0, \\phi)$ provides a pseudo-regret w.r.t.~the optimal solution to the original problem of $\\mathcal{O} \\left( \\sqrt{T \\sum_{j=1}^N \\gamma_{j,T}} \\right)$ with probability at least $1 - \\delta - \\frac{6 \\delta'}{\\pi^2 Q T^2}$, while being $\\delta$-safe w.r.t.~the constraints of the auxiliary problem."
+   },
+   "confidence": "medium",
+   "notes": "Appendix theorem for GCB_safe(0, phi); holds with probability at least 1 - delta - 6*delta'/(pi^2 Q T^2). Also states delta-safety w.r.t. the auxiliary problem."
+  }
+ ],
+ "cited_results": [],
+ "_run": {
+  "backend": "claude_cli",
+  "models": [
+   "claude-fable-5-2"
+  ],
+  "effort": null,
+  "prompt_sha": "f649544fbd01",
+  "schema_version": "0.8",
+  "ontology_version": "bandits-0.8",
+  "variables_version": "0.4",
+  "algorithm_registry_size": 133,
+  "date": "2026-12-08T11:13:33",
+  "source_chars": 148523,
+  "input_tokens": 120343,
+  "output_tokens": 17964,
+  "cost_usd_equiv": 1.980432,
+  "quote_retry": {
+   "asked": 0,
+   "fixed": 0
+  },
+  "status": "extracted"
+ }
+}

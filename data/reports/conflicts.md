@@ -24,5 +24,8 @@ No better than the trivial bound. Usually an extraction error, an unoptimised tu
 - `C*T**(1/(M_batch + 3)) + T**(4/(M_batch + 3))*(sum_subopt(M_batch*log(K*T)/Delta_i) + K*log(1/Delta_min)*log(T)*log(K/Delta_min)/(Delta_min*M_batch))` (O; hu2025near Theorem 3)
 - `T**(1/M_batch)*log(T)/Delta_min` (O; karpov2021batched Theorem 1)
 - `T**(1/(2 - 2**(1 - M_batch)))*sqrt(log(T))` (O; karpov2021batched Theorem 7)
+- `sqrt(K*T) + T/K` (O_tilde; koren2017bandits Theorem 1)
+- `K*T*eta*log(K) + log(K)/eta` (O; koren2017bandits Theorem 4)
+- `K**2 + T*alpha_G*eta + 1/eta` (O_tilde; lee2020closer Theorem 2)
 - `(K*T)**(eps_alg + 1/2)` (O; li2017beyond Theorem 4.13)
 - `3*L_star*d*eta*m + 3*d*m**2*(-log(eta) + 2*log(d/m) + 1) + 3*d + m*(log(d/m) + 1)/eta` (exact; neu2015first Corollary (cor:nonadapt))

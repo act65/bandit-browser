@@ -137,7 +137,7 @@ def main() -> None:
                         out.add((k, f, str(y)))
         return out
     seen: set = set()
-    words = {0: "Pilot", 1: "One", 2: "Two", 3: "Three"}
+    words = {0: "Pilot", 1: "One", 2: "Two", 3: "Three", 4: "Four"}
     for b in sorted(words):
         members = [(x["id"], m) for x in settings for m in x.get("members") or [] if batch_of.get(m.get("paper")) == b]
         new_vals = set().union(*[key_values(x["key"]) for x in settings if first.get(x["id"]) == b]) - seen
@@ -168,7 +168,7 @@ def main() -> None:
     N["NCorrections"] = str(len(corr))
 
     # ---- validation (parsed from the generated reports)
-    audits = [("One", "audit"), ("Two", "audit-batch2"), ("Three", "audit-batch3")]
+    audits = [("One", "audit"), ("Two", "audit-batch2"), ("Three", "audit-batch3"), ("Four", "audit-batch4")]
     for tag, txt in [(t, (REP / f"{f}.md").read_text()) for t, f in audits]:
         row = re.search(r"\| \*\*overall\*\* \| (\d+) \| (\d+) \| (\d+) \| (\d+)% \((\d+)%–(\d+)%\)", txt)
         N[f"Audit{tag}Major"] = row.group(4) + r"\%"

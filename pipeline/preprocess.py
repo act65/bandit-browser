@@ -71,8 +71,21 @@ def flatten(path: Path, root: Path, seen: set[Path] | None = None) -> str:
 
 
 def find_main(d: Path) -> Path | None:
-    cands = [p for p in d.rglob("*.tex") if "\\documentclass" in read_tex(p)]
-    cands.sort(key=lambda p: ("\\begin{document}" not in read_tex(p), len(p.parts)))
+    """The toplevel file arXiv's 00README.json names, else a .tex with an uncommented \\documentclass."""
+    readme = d / "00README.json"
+    if readme.exists():
+        import json
+        try:
+            top = [s["filename"] for s in json.loads(readme.read_text()).get("sources", []) if s.get("usage") == "toplevel"]
+        except (ValueError, KeyError, TypeError):
+            top = []
+        if top and (d / top[0]).exists():
+            return d / top[0]
+
+    def live(p: Path) -> str:
+        return "\n".join(line for line in read_tex(p).splitlines() if not line.lstrip().startswith("%"))
+    cands = [p for p in d.rglob("*.tex") if "\\documentclass" in live(p)]
+    cands.sort(key=lambda p: ("\\begin{document}" not in live(p), len(p.parts), str(p)))
     return cands[0] if cands else None
 
 

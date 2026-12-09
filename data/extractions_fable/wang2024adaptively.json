@@ -1,0 +1,319 @@
+{
+ "schema_version": "0.5",
+ "ontology_version": "bandits-0.5",
+ "paper": {
+  "title": "Adaptively Learning to Select-Rank in Online Platforms",
+  "arxiv_id": "2406.05017",
+  "arxiv_version": null,
+  "year": 2024,
+  "authors": [
+   "Jingyuan Wang",
+   "Perry Dong",
+   "Ying Jin",
+   "Ruohan Zhan",
+   "Zhengyuan Zhou"
+  ]
+ },
+ "settings": [
+  {
+   "id": "s1",
+   "name_in_paper": "Contextual adaptive select-rank (ranking K out of N items) with GLM item responses",
+   "objective": "cumulative_regret",
+   "feedback": "semi_bandit",
+   "environment": "stochastic_iid",
+   "action_space": "combinatorial",
+   "function_class": [],
+   "domain": "not_applicable",
+   "context": "stochastic_contexts",
+   "noise": "bounded_01",
+   "learner_knows": [
+    "T",
+    "sigma",
+    "c_mu",
+    "reward_family",
+    "loss_range"
+   ],
+   "instance_assumptions": [],
+   "extras": [],
+   "action_set": {
+    "shape": "finite",
+    "time_varying": "fixed",
+    "access": "explicit",
+    "norm_bound": "bounded_L",
+    "parameter_set": "unspecified",
+    "loss_set": "not_applicable",
+    "parameter_structure": "dense",
+    "parameter_sharing": "per_arm_disjoint"
+   },
+   "corruption": {
+    "adversary": "not_applicable",
+    "budget_measure": "not_applicable",
+    "structure": "not_applicable",
+    "regret_reference": "not_applicable",
+    "model": "not_applicable",
+    "target": "not_applicable"
+   },
+   "feedback_graph": {
+    "observability": "not_applicable",
+    "time_varying": "not_applicable",
+    "knowledge": "not_applicable",
+    "self_loops": "not_applicable",
+    "directedness": "not_applicable",
+    "generation": "not_applicable",
+    "side_observation_quality": "not_applicable"
+   },
+   "noise_detail": {
+    "variance": "unspecified",
+    "moment": "not_applicable"
+   },
+   "combinatorial": {
+    "family": "ordered_list",
+    "reward": "nonlinear_monotone_lipschitz",
+    "loss_scale": "per_base_arm",
+    "outcome_dependence": "unspecified",
+    "item_features": "none"
+   },
+   "reward_model": {
+    "kind": "not_applicable",
+    "selection": "not_applicable"
+   },
+   "constraints": {
+    "kind": "not_applicable",
+    "violation": "not_applicable",
+    "known_baseline": "not_applicable",
+    "signal": "not_applicable"
+   },
+   "preference": {
+    "model": "not_applicable",
+    "winner": "not_applicable",
+    "comparison": "not_applicable",
+    "regret_type": "not_applicable"
+   },
+   "partial_monitoring": {
+    "observability": "not_applicable",
+    "structure": "not_applicable"
+   },
+   "delay": {
+    "generation": "not_applicable",
+    "knowledge": "not_applicable",
+    "observability": "not_applicable",
+    "coupling": "not_applicable"
+   },
+   "target_functional": {
+    "kind": "not_applicable"
+   },
+   "privacy": {
+    "model": "not_applicable",
+    "protected": "not_applicable",
+    "type": "not_applicable"
+   },
+   "batched": {
+    "grid": "not_applicable"
+   },
+   "query_cost": {
+    "kind": "not_applicable",
+    "budget_type": "not_applicable"
+   },
+   "market": {
+    "mechanism": "not_applicable",
+    "value_timing": "not_applicable"
+   },
+   "kernel": {
+    "family": "not_applicable"
+   },
+   "parameters": {},
+   "in_scope": true,
+   "out_of_scope_reason": null,
+   "unmapped": [
+    "Each item j's response at position k follows a generalized linear model (exponential family) with mean A'(alpha_j*k + beta_j^T X_t): per-item unknown embedding beta_j in R^{d_ctx} and unknown item-specific position effect alpha_j; user context X_t i.i.d.",
+    "List-level reward is a generalized additive form H(sum_k g_k(mu)) with known non-decreasing H, g_k (c_k-Lipschitz in each mu_k)",
+    "Responses lie in [0, R_0] (known R_0) and the noise is additionally assumed sigma^2-sub-Gaussian; the bound is stated in terms of sigma",
+    "The learner knows kappa (lower bound on the link derivative) and the sub-Gaussian parameter, used in the confidence width xi"
+   ],
+   "definition_quote": "At each time step $t\\in[T]$, a user arrives with a context $X_t\\in \\bfR^{d}$, which is independently and identically distributed (i.i.d.) as population $\\bfP_X$. ... At each time $t$, the ranking agent generates a ranking $\\sigma_t$ for the observed user $X_t$ and receives user feedback $Y_{t, q_t(k), \\sigma_t(k)}$ on each $k$-th item ... We assume that the conditional distribution of $Y_{t,j,k}$ follows a generalized linear model in an exponential family ... $\\mu_{j}(X_t, k) := \\bbE[Y_{t,j,k}|X_t, j,k] = A'(\\alpha_j k + \\beta_j^T X_t)$"
+  }
+ ],
+ "algorithms": [
+  {
+   "id": "a1",
+   "name": "Upper Confidence Ranking (UCR)",
+   "registry_id": null,
+   "is_new": true,
+   "techniques": [
+    "optimism"
+   ],
+   "requires_knowledge_of": [
+    "T",
+    "sigma",
+    "c_mu",
+    "delta",
+    "T_0",
+    "R_0"
+   ]
+  }
+ ],
+ "results": [
+  {
+   "id": "r1",
+   "setting": "s1",
+   "side": "upper",
+   "algorithm": "a1",
+   "algorithm_class": null,
+   "quantity": "high_probability_regret",
+   "dependence": "worst_case",
+   "comparator": "best_action_per_round",
+   "probability": "high_probability",
+   "horizon": "known",
+   "compute": "polynomial",
+   "bound": {
+    "notation": "exact",
+    "expression": "R_0*T_0 + 5*sigma/c_mu*k_mu*c_bar*d_ctx*sqrt(d*m*T)*log(T/(d_ctx*delta))",
+    "expression_latex": "R_0 T_0 + \\frac{5\\bar{\\sigma}}{\\kappa}\\cdot M_1\\cdot \\bar{c} \\cdot d\\sqrt{NK T } \\log(T/(d\\delta))",
+    "regime": "T_0 >= max{(16/(3 c_1) + 32(K+N)^2/(N^2 c_1)) log(2(d+1)/delta), 6 sigma^2/(c_1 kappa^2) ((d+1) log(1+2T/d) + log(1/delta))}"
+   },
+   "symbols": {
+    "d_ctx": "dimension of the user context X_t (paper's d)",
+    "R_0": "upper bound on each item response, Y in [0, R_0]",
+    "T_0": "length of the random initialization phase",
+    "c_bar": "max_k c_k, largest per-coordinate Lipschitz constant of the list reward H(sum_k g_k(mu_k))",
+    "d": "number of items / base arms (paper's N)",
+    "m": "number of displayed positions (paper's K)",
+    "k_mu": "M_1, upper bound on the derivative of the link A'",
+    "c_mu": "kappa, lower bound on the derivative of the link A' near the true parameters",
+    "sigma": "sub-Gaussian parameter of the response noise (paper's sigma-bar)"
+   },
+   "conditions": [
+    "Assumption 2 (context variation): E[X_t X_t^T | j in s_t(X_t)] >= c_x I for all items j; ||X_t|| <= sqrt(3)/2 with rescaled positions",
+    "Assumption 6: Y in [0,R_0], sigma^2-sub-Gaussian noise; A', H, g_k non-decreasing; A' twice differentiable with derivatives bounded by M_1, M_2; kappa > 0; H(sum g_k(mu_k)) is c_k-Lipschitz in mu_k",
+    "c_1 = min{1/(2K), c_x}"
+   ],
+   "tuning": [
+    "T_0 satisfies the stated lower bound",
+    "xi = sqrt(3)*sigma/kappa * sqrt((d+1) log(1+2T/d) + log(2/delta))",
+    "confidence delta in (0,1)"
+   ],
+   "is_new": true,
+   "source": {
+    "label": "thm:n-choose-k-regret",
+    "number": "Theorem 8",
+    "quote": "Fix any $\\delta\\in(0,1)$, and let $c_1:=\\min\\{\\frac{1}{2K},c_x\\}>0$. Suppose Assumption~\\ref{assump:context} and \\ref{assump:regularity} hold, and $T_0 \\geq \\max\\big\\{  (\\frac{16}{3c_1}+\\frac{32(K+N)^2}{N^2c_1})\\log\\frac{2(d+1)}{\\delta} , ~\\frac{6\\bar\\sigma^2}{c_1\\kappa^2} ( (d+1) \\log(1+2T/d) + \\log(1/\\delta) )  \\big\\}$. Then with probability at least $1-\\delta$, \\[ R_T\\leq R_0 T_0 + \\frac{5\\bar{\\sigma}}{\\kappa}\\cdot  M_1\\cdot \\bar{c} \\cdot d\\sqrt{NK T } \\log(T/(d\\delta)), \\] where $\\bar{c}=\\max{k\\in[K]}c_k$."
+   },
+   "confidence": "medium",
+   "notes": "Symbol remapping: paper's N (items) -> d, paper's K (list size) -> m, paper's d (context dimension) -> d_ctx, M_1 -> k_mu, kappa -> c_mu. Regret is the realized sum of mean-reward gaps over random contexts, bounded w.p. 1-delta. The abstract states this as O(d sqrt(NKT))."
+  },
+  {
+   "id": "r2",
+   "setting": "s1",
+   "side": "upper",
+   "algorithm": "a1",
+   "algorithm_class": null,
+   "quantity": "high_probability_regret",
+   "dependence": "worst_case",
+   "comparator": "best_action_per_round",
+   "probability": "high_probability",
+   "horizon": "known",
+   "compute": "polynomial",
+   "bound": {
+    "notation": "O_tilde",
+    "expression": "(m + d)**2/c_1 + sigma*d_ctx/(c_1*c_mu**2) + sigma/c_mu*k_mu*c_bar*d_ctx*sqrt(d*m*T)",
+    "expression_latex": "\\tilde{O}\\bigg(\\frac{(K+N)^2}{c_1}+\\frac{\\bar{\\sigma}}{c_1\\kappa^2}\\cdot d+\\frac{\\bar{\\sigma}}{\\kappa}\\cdot M_1\\cdot\\bar{c}\\cdot d\\sqrt{NKT}\\bigg)",
+    "regime": null
+   },
+   "symbols": {
+    "d_ctx": "dimension of the user context X_t (paper's d)",
+    "c_1": "min{1/(2K), c_x}, lower bound on the minimum eigenvalue of the per-item design covariance",
+    "c_bar": "max_k c_k, largest per-coordinate Lipschitz constant of the list reward",
+    "d": "number of items / base arms (paper's N)",
+    "m": "number of displayed positions (paper's K)",
+    "k_mu": "M_1, upper bound on the derivative of the link A'",
+    "c_mu": "kappa, lower bound on the derivative of the link A'",
+    "sigma": "sub-Gaussian parameter of the response noise (paper's sigma-bar)"
+   },
+   "conditions": [
+    "Assumption 2 (context variation) with constant c_x",
+    "Assumption 6 (regularity of outcomes)"
+   ],
+   "tuning": [
+    "proper choice of the initialization phase T_0 (matching its lower bound)",
+    "xi = sqrt(3)*sigma/kappa * sqrt((d+1) log(1+2T/d) + log(2/delta))"
+   ],
+   "is_new": true,
+   "source": {
+    "label": "thm:n-choose-k-regret",
+    "number": "Theorem 8",
+    "quote": "With the proper choice of the initialization phase $T_0$, \\[ R_T\\leq\\tilde{O}\\bigg(\\frac{(K+N)^2}{c_1}+\\frac{\\bar{\\sigma}}{c_1\\kappa^2}\\cdot d+\\frac{\\bar{\\sigma}}{\\kappa}\\cdot M_1\\cdot\\bar{c}\\cdot d\\sqrt{NKT}\\bigg). \\]"
+   },
+   "confidence": "medium",
+   "notes": "Expression copied as stated (R_0 factor and sigma vs sigma^2 in the T_0 terms as printed by the paper). Same symbol remapping as r1."
+  },
+  {
+   "id": "r3",
+   "setting": "s1",
+   "side": "upper",
+   "algorithm": "a1",
+   "algorithm_class": null,
+   "quantity": "high_probability_regret",
+   "dependence": "worst_case",
+   "comparator": "best_action_per_round",
+   "probability": "high_probability",
+   "horizon": "known",
+   "compute": "polynomial",
+   "bound": {
+    "notation": "exact",
+    "expression": "R_0*T_0 + 5*sigma/c_mu*k_mu*c_H*d_ctx*sqrt(T)*log(T/(d_ctx*delta))",
+    "expression_latex": "R_0 T_0 + \\frac{5\\bar{\\sigma}}{\\kappa}\\cdot M_1\\cdot c_H \\cdot d\\sqrt{ T } \\log(T/(d\\delta))",
+    "regime": "N = K; T_0 >= max{(32/(3 c_1) + 256/c_1^2) log((4d+4)/delta), 6 sigma^2/(c_1 kappa^2) ((d+1) log(1+2T/d) + log(2/delta))}"
+   },
+   "symbols": {
+    "d_ctx": "dimension of the user context X_t (paper's d)",
+    "R_0": "upper bound on each item response",
+    "T_0": "length of the random initialization phase",
+    "c_H": "sum_{k=1}^K c_k, sum of per-coordinate Lipschitz constants of the list reward",
+    "k_mu": "M_1, upper bound on the derivative of the link A'",
+    "c_mu": "kappa, lower bound on the derivative of the link A'",
+    "sigma": "sub-Gaussian parameter of the response noise (paper's sigma-bar)"
+   },
+   "conditions": [
+    "N = K (all items are displayed; only the ordering is chosen)",
+    "Assumptions 2 and 6 hold",
+    "c_1 = min{1/12 + 1/(6K^2), c_x} (as defined in the appendix, Lemma 13)"
+   ],
+   "tuning": [
+    "T_0 satisfies the stated lower bound",
+    "xi = sqrt(3)*sigma/kappa * sqrt((d+1) log(1+2T/d) + log(2/delta))",
+    "confidence delta in (0,1/2)"
+   ],
+   "is_new": true,
+   "source": {
+    "label": "thm:n=k",
+    "number": "Corollary 9",
+    "quote": "Let $N=K$. Fix any $\\delta\\in(0,1/2)$. Under Assumption, suppose $T_0 \\geq \\max\\big\\{ (\\frac{32}{3c_1}+\\frac{256}{c_1^2} \\log(\\frac{4d+4}{\\delta}) ,~\\frac{6\\bar{\\sigma}^2}{c_1\\cdot\\kappa^2}((d+1) \\log(1+2T/d) + \\log(2/\\delta)) \\big\\}$. Then $R_T \\leq R_0 T_0 + \\frac{5\\bar{\\sigma}}{\\kappa}\\cdot M_1\\cdot c_H \\cdot d\\sqrt{ T } \\log(T/(d\\delta))$ with probability at least $1-\\delta$, where we denote $c_H :=\\sum_{k=1}^K c_{k}$."
+   },
+   "confidence": "medium",
+   "notes": "Special case N=K with a different constant (c_H instead of sqrt(NK)*max c_k). The corollary's statement says 'Under Assumption' without a reference number; the c_1 definition for this case is taken from the appendix."
+  }
+ ],
+ "cited_results": [],
+ "_run": {
+  "backend": "claude_cli",
+  "models": [
+   "claude-fable-5-2"
+  ],
+  "effort": null,
+  "prompt_sha": "f649544fbd01",
+  "schema_version": "0.8",
+  "ontology_version": "bandits-0.8",
+  "variables_version": "0.4",
+  "algorithm_registry_size": 133,
+  "date": "2026-12-08T11:27:34",
+  "source_chars": 110893,
+  "input_tokens": 102473,
+  "output_tokens": 7247,
+  "cost_usd_equiv": 1.265832,
+  "quote_retry": {
+   "asked": 0,
+   "fixed": 0
+  },
+  "status": "extracted"
+ }
+}

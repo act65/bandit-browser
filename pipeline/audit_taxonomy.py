@@ -20,7 +20,7 @@ import schema  # noqa: E402
 
 REP = schema.ROOT / "data" / "reports"
 OUT = REP / "audit-taxonomy.json"
-AUDITS = {"audit": "pilot and batch 1", "audit-batch2": "batch 2", "audit-batch3": "batch 3"}
+AUDITS = {"audit": "pilot and batch 1", "audit-batch2": "batch 2", "audit-batch3": "batch 3", "audit-batch4": "batch 4"}
 KINDS = {
     "missing_assumption": "an assumption of the theorem on the instance (gap bounds, margin, uniqueness, structure, "
                           "realizability, a bounded parameter) is not recorded",

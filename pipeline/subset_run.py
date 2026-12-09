@@ -35,7 +35,7 @@ def run(papers: set[str] | None = None, ablate: tuple[str, ...] = (), keep: Path
             shutil.copytree(ROOT / d, tmp / d, ignore=shutil.ignore_patterns("__pycache__"))
         (tmp / "corpus").mkdir()
         shutil.copy(ROOT / "corpus" / "manifest.yaml", tmp / "corpus")
-        shutil.copytree(ROOT / "data", tmp / "data", ignore=shutil.ignore_patterns("extractions", "extractions_verified",
+        shutil.copytree(ROOT / "data", tmp / "data", ignore=shutil.ignore_patterns("extractions", "extractions_verified", "extractions_fable",
                                                                                   "canonical", "reports"))
         (tmp / "data" / "canonical").mkdir()
         (tmp / "data" / "reports").mkdir()
