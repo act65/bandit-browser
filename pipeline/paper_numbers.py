@@ -53,6 +53,9 @@ def main() -> None:
     N["NPilotPapers"] = str(by_batch[0])
     N["NBatchOnePapers"] = str(by_batch[1])
     N["NBatchTwoPapers"] = str(by_batch[2])
+    N["NBatchThreePapers"] = str(by_batch[3])
+    N["NBatchFourPapers"] = str(by_batch[4])
+    N["NBatches"] = {3: "three", 4: "four", 5: "five", 6: "six"}[max(by_batch)]
     N["NPool"] = comma(sum(1 for _ in open(ROOT / "corpus" / "pool.csv")) - 1)
     scr = collections.Counter(json.loads(x).get("label") for x in open(ROOT / "corpus" / "screening.jsonl"))
     N["NScreened"] = comma(sum(scr.values()))
@@ -154,10 +157,12 @@ def main() -> None:
             if x.get("in_scope") is not False:
                 unm[(b, "s")] += 1
                 unm[(b, "u")] += len(x.get("unmapped") or [])
-    for b in (1, 2, 3):
+    for b in (1, 2, 3, 4):
         N[f"Unmapped{words[b]}"] = f"{unm[(b, 'u')] / unm[(b, 's')]:.1f}"
     patches = yaml.safe_load((ROOT / "data" / "field-patches.yaml").read_text())["patches"]
-    patched = {k for k, v in patches.items() if any(x != "keep" for x in v.values())}
+    # settings extracted before v0.7 (batches 0-3) that the fields added in v0.7/v0.8 change
+    patched = {k for k, v in patches.items() if any(x != "keep" for x in v.values())
+               and batch_of.get(k.split("|")[0], -1) in (0, 1, 2, 3)}
     N["PctPatched"] = str(round(100 * len(patched) / sum(unm[(b, "s")] for b in (0, 1, 2, 3)))) + r"\%"
     syms = yaml.safe_load((ROOT / "data" / "symbol-classes.yaml").read_text())["classes"]
     N["NSymbolPairs"] = comma(len(syms))
@@ -179,13 +184,14 @@ def main() -> None:
         N[f"Audit{tag}SettingMinor"] = str(round(100 * int(s.group(2)) / graded)) + r"\%"
         b = re.search(r"\| bound \| (\d+) \| (\d+) \| (\d+) \| (\d+)% \((\d+)%–(\d+)%\)", txt)
         N[f"Audit{tag}BoundMajor"] = b.group(4) + r"\%"
+        N[f"Audit{tag}BoundMajorN"] = b.group(3)
     # kinds of setting error (pipeline/audit_taxonomy.py), shares over all audits
     tax = json.loads((REP / "audit-taxonomy.json").read_text())["labels"]
     N["TaxItems"] = str(len(tax))
     for kind, name in [("knowledge", "Knowledge"), ("missing_assumption", "MissingAssumption"), ("noise", "Noise"),
                        ("protocol_feature", "Protocol"), ("environment", "Environment"), ("action_space", "Action")]:
         N[f"Tax{name}"] = str(round(100 * sum(kind in v for v in tax.values()) / len(tax))) + r"\%"
-    N["NCorrectionsFromConflicts"] = str(sum(1 for c in corr if re.search(r"conflict", c.get("reason") or "", re.I)))
+    N["NCorrectionsFromConflicts"] = str(sum(1 for c in corr if c.get("found_by") == "conflict_review"))
 
     q = (REP / "audit-quotes.md").read_text()
     N["NQuoteAudited"] = grab(q, r"(\d+) (?:in-scope )?results")
@@ -234,11 +240,37 @@ def main() -> None:
     N["SatPilotTight"] = str(pilot["tight"])
     multi = {r["n"]: r["settings_multi_paper"] for r in rows if r["order"] == "batch"}
     N["SatMultiFull"] = str(multi[full])
+    # tight cells each batch adds, in the order the batches were added
+    ends, cum = [], 0
+    for k in sat["batch_sizes"]:
+        cum += k
+        ends.append(cum)
+    tight_at = {r["n"]: r["tight"] for r in rows if r["order"] == "batch"}
+    for i, n in enumerate(ends[1:], start=1):
+        N[f"SatGain{words[i]}"] = str(tight_at[n] - tight_at[ends[i - 1]])
+    # random orders: tight cells each batch-sized step adds (steps end where the batches end), averaged over seeds
+    seeds = len({r["order"] for r in rand})
+    rt = {n: sum(r["tight"] for r in rand if r["n"] == n) / seeds for n in ends}
+    for i, n in enumerate(ends[1:], start=1):
+        N[f"SatRandGain{words[i]}"] = str(round(rt[n] - rt[ends[i - 1]]))
     abl = json.loads((REP / "ablations.json").read_text())
     for r in abl["rules"]:
         name = "".join(w.capitalize() for w in r["rule"].split("_"))
         N[f"Abl{name}Conflict"] = comma(r["conflict"])
         N[f"Abl{name}Changed"] = comma(r["changed"])
+
+    # ---- extractor comparison (pipeline/model_compare.py): Opus vs Fable on the same papers
+    mc = json.loads((REP / "model-compare.json").read_text())
+    pct = lambda x: str(round(100 * x)) + r"\%"  # noqa: E731
+    N["CmpPapers"] = str(mc["papers"])
+    N["CmpPairs"] = comma(mc["pairs"])
+    N["CmpTheorems"] = pct(mc["shared_theorems"] / mc["totals"]["opus"]["theorems"])
+    N["CmpResultsOpus"] = comma(mc["totals"]["opus"]["results"])
+    N["CmpResultsFable"] = comma(mc["totals"]["fable"]["results"])
+    for k in ("rate", "expression", "setting_id", "dependence", "notation"):
+        N["Cmp" + "".join(w.capitalize() for w in k.split("_"))] = pct(mc["field_agreement"][k])
+    for k in ("learner_knows", "action_set", "noise", "environment", "feedback"):
+        N["CmpDim" + "".join(w.capitalize() for w in k.split("_"))] = pct(mc["dimension_agreement"][k])
 
     # ---- provenance
     sha = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
