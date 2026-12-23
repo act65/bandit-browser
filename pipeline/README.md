@@ -139,7 +139,7 @@ uv run python pipeline/snowball.py    # citation snowball over the pool (OpenAle
 - `dedupe.py` links records by arXiv id, DOI or normalised title.
 
 ## Site analysis index (Phase 3b)
-
+`site_index.py` writes `data/canonical/site_index.json` (generated, not committed: like `inferred.json`, it is too large for git, and the Pages workflow regenerates it), the data behind the site's analysis pages:
 `site_index.py` writes `data/canonical/site_index.json`, the data behind the site's analysis pages:
 - every bound with its profile and a JavaScript plot function: the formula on the uniform-gap instance, with arguments T, K, d, Δ, δ, ε and other symbols at fixed base values (3,310 of 3,771 plottable);
 - tightness cells with gap-triage verdicts;
